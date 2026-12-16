@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<!-- RBiPlane icons. Made by tools/build.py in https://github.com/Edx-X11/RBiPlaneDE (MIT). -->
+<defs><linearGradient id="tarbipackages" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#88ace1"/><stop offset="1" stop-color="#654d8f"/></linearGradient><linearGradient id="harbipackages" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.30"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs>
+<rect x="5" y="6" width="54" height="54" rx="14" style="fill:#000000;fill-opacity:0.18"/>
+<rect x="5" y="4" width="54" height="54" rx="14" style="fill:url(#tarbipackages)"/>
+<rect x="5.5" y="4.5" width="53" height="53" rx="13.5" style="fill:url(#harbipackages);stroke:#ffffff;stroke-opacity:0.28;stroke-width:1"/>
+<g transform="translate(17.00,16.00) scale(1.2500)" style="fill:none;stroke:#ffffff;stroke-opacity:1.0;stroke-width:2.080;stroke-linecap:round;stroke-linejoin:round"><path d="M4 7.5 L12 3.5 L20 7.5 V16.5 L12 20.5 L4 16.5 Z M4 7.5 L12 11.5 L20 7.5 M12 11.5 V20.5"/><path d="M15.5 13 L17.5 15 L15.5 17"/></g>
+</svg>

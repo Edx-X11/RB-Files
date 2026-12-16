@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<!-- RBiPlane icons. Made by tools/build.py in https://github.com/Edx-X11/RBiPlaneDE (MIT). -->
+<defs><linearGradient id="tkapplicationsaccessories" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#d18c96"/><stop offset="1" stop-color="#4f2a3f"/></linearGradient><linearGradient id="hkapplicationsaccessories" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.30"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs>
+<rect x="5" y="6" width="54" height="54" rx="14" style="fill:#000000;fill-opacity:0.18"/>
+<rect x="5" y="4" width="54" height="54" rx="14" style="fill:url(#tkapplicationsaccessories)"/>
+<rect x="5.5" y="4.5" width="53" height="53" rx="13.5" style="fill:url(#hkapplicationsaccessories);stroke:#ffffff;stroke-opacity:0.28;stroke-width:1"/>
+<g transform="translate(17.00,16.00) scale(1.2500)" style="fill:none;stroke:#ffffff;stroke-opacity:1.0;stroke-width:2.080;stroke-linecap:round;stroke-linejoin:round"><circle cx="6.5" cy="17" r="2.6"/><circle cx="17.5" cy="17" r="2.6"/><path d="M8.3 15.2 L17.5 3.5 M15.7 15.2 L6.5 3.5"/></g>
+</svg>

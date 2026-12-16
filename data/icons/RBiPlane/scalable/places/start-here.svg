@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The RBiPlane mark. Made by tools/build.py in https://github.com/Edx-X11/RBiPlaneDE (MIT). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<defs><linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.6" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs>
+<polygon points="56,8 7,29 27,37" style="fill:#e7a3ad"/>
+<polygon points="56,8 27,37 35,57" style="fill:#c46b78"/>
+<polygon points="27,37 31,44 35,57" style="fill:#8c6bc7"/>
+<polygon points="56,8 7,29 27,37" style="fill:url(#sheen)"/>
+<polyline points="7,29 56,8 35,57" style="fill:none;stroke:#ffffff;stroke-opacity:0.55;stroke-width:1.4;stroke-linejoin:round"/>
+</svg>

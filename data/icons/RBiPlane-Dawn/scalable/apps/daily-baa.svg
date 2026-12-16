@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<!-- RBiPlane icons. Made by tools/build.py in https://github.com/Edx-X11/RBiPlaneDE (MIT). -->
+<defs><linearGradient id="tadailybaa" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#a5c1ed"/><stop offset="1" stop-color="#496b9c"/></linearGradient><linearGradient id="hadailybaa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.30"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs>
+<rect x="5" y="6" width="54" height="54" rx="14" style="fill:#000000;fill-opacity:0.18"/>
+<rect x="5" y="4" width="54" height="54" rx="14" style="fill:url(#tadailybaa)"/>
+<rect x="5.5" y="4.5" width="53" height="53" rx="13.5" style="fill:url(#hadailybaa);stroke:#ffffff;stroke-opacity:0.28;stroke-width:1"/>
+<g transform="translate(17.00,16.00) scale(1.2500)" style="fill:none;stroke:#ffffff;stroke-opacity:1.0;stroke-width:2.080;stroke-linecap:round;stroke-linejoin:round"><path d="M6.5 15 Q3.5 15 3.8 12.3 Q2.8 9.6 5.6 8.6 Q6.6 5.6 9.6 6.3 Q11.6 4.3 14 6 Q17 5.2 17.8 8.2 Q19.4 9 18.9 11 M6.5 15 H14.5 Q17 15 17 12.6 M8 15 V19 M13 15 V19"/><path d="M17 10 Q21.5 9.5 21 13 Q20.6 15 18 14.5 Q16.4 14 17 10 Z"/><circle cx="19.4" cy="11.8" r="0.7" style="fill:#ffffff;fill-opacity:1.0;stroke:none"/></g>
+</svg>

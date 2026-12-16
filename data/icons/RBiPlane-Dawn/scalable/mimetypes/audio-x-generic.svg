@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<!-- RBiPlane icons. Made by tools/build.py in https://github.com/Edx-X11/RBiPlaneDE (MIT). -->
+<defs><linearGradient id="daudio-x-generic" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f5e9ec"/></linearGradient></defs>
+<path d="M13 8 Q13 5 16 5 H39 L51 17 V56 Q51 59 48 59 H16 Q13 59 13 56 Z" style="fill:url(#daudio-x-generic);stroke:#8d520d;stroke-opacity:0.7;stroke-width:1.5"/>
+<path d="M39 5 V14 Q39 17 42 17 H51 Z" style="fill:#8d520d;fill-opacity:0.55"/>
+<g transform="translate(22.00,17.00) scale(0.8333)" style="fill:none;stroke:#8d520d;stroke-opacity:1.0;stroke-width:2.640;stroke-linecap:round;stroke-linejoin:round"><path d="M9 17.5 V5.5 L19 3.5 V15.5 M9 9 L19 7"/><circle cx="6.6" cy="17.5" r="2.4"/><circle cx="16.6" cy="15.5" r="2.4"/></g>
+</svg>

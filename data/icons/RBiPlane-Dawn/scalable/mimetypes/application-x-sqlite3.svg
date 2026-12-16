@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<!-- RBiPlane icons. Made by tools/build.py in https://github.com/Edx-X11/RBiPlaneDE (MIT). -->
+<defs><linearGradient id="dapplication-x-sqlite3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f5e9ec"/></linearGradient></defs>
+<path d="M13 8 Q13 5 16 5 H39 L51 17 V56 Q51 59 48 59 H16 Q13 59 13 56 Z" style="fill:url(#dapplication-x-sqlite3);stroke:#24706e;stroke-opacity:0.7;stroke-width:1.5"/>
+<path d="M39 5 V14 Q39 17 42 17 H51 Z" style="fill:#24706e;fill-opacity:0.55"/>
+<g transform="translate(22.00,17.00) scale(0.8333)" style="fill:none;stroke:#24706e;stroke-opacity:1.0;stroke-width:2.640;stroke-linecap:round;stroke-linejoin:round"><path d="M4.5 6 Q4.5 3.5 12 3.5 Q19.5 3.5 19.5 6 V18 Q19.5 20.5 12 20.5 Q4.5 20.5 4.5 18 Z M4.5 6 Q4.5 8.5 12 8.5 Q19.5 8.5 19.5 6 M4.5 12 Q4.5 14.5 12 14.5 Q19.5 14.5 19.5 12"/></g>
+<rect x="21.00" y="42" width="22.00" height="11" rx="3" style="fill:#24706e"/>
+<path d="M 27.30,44.50 L 27.30,50.50 L 29.80,50.50 L 31.30,49.00 L 31.30,46.00 L 29.80,44.50 L 27.30,44.50 M 32.70,44.50 L 32.70,50.50 L 35.70,50.50 L 36.70,49.50 L 36.70,48.50 L 35.70,47.50 L 32.70,47.50 M 32.70,44.50 L 35.70,44.50 L 36.70,45.50 L 36.70,46.50 L 35.70,47.50" style="fill:none;stroke:#ffffff;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round"/>
+</svg>

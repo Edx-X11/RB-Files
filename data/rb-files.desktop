@@ -1,0 +1,21 @@
+[Desktop Entry]
+Type=Application
+Name=RB-Files
+GenericName=File Manager
+Comment=Browse your files in E_DX Rose; checks .rbicrate archives and opens RB-Term where you are
+Exec=rb-files %U
+Icon=rb-files
+Terminal=false
+Categories=System;FileManager;Utility;Core;Qt;
+Keywords=files;folders;file manager;browser;explorer;rbicrate;crate;rbi;
+MimeType=inode/directory;
+StartupWMClass=rb-files
+Actions=Home;Downloads;
+
+[Desktop Action Home]
+Name=Home
+Exec=rb-files
+
+[Desktop Action Downloads]
+Name=Downloads
+Exec=sh -c 'rb-files "$(xdg-user-dir DOWNLOAD)"'

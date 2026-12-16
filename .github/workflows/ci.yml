@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux (Arch, Qt 6)
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+    steps:
+      - name: Tools
+        run: |
+          pacman -Syu --noconfirm --needed base-devel cmake ninja git python python-pillow \
+            qt6-base qt6-svg noto-fonts ttf-dejavu shared-mime-info >/dev/null
+      - uses: actions/checkout@v4
+      - name: Colours match the E_DX Rose palette
+        run: python3 tools/gen_palettes.py --check
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DRBFILES_VERSION="$(cat VERSION)-ci"
+          cmake --build build
+      - name: Core tests
+        run: ctest --test-dir build --output-on-failure
+      - name: Run it and take pictures
+        run: |
+          useradd -m tester
+          python3 tests/demo_folder.py /home/tester/Demo
+          chown -R tester /home/tester build
+          for theme in rose dawn; do
+            runuser -u tester -- env HOME=/home/tester QT_QPA_PLATFORM=offscreen ./build/rb-files --theme $theme --size 1100x660 \
+              --select "Harborlight notes.rbicrate" --screenshot "/tmp/rb-files-$theme.png" --screenshot-after 3000 /home/tester/Demo
+          done
+          runuser -u tester -- env HOME=/home/tester QT_QPA_PLATFORM=offscreen ./build/rb-files --theme rose --size 1100x660 --details \
+            --select "Harborlight notes (changed).rbicrate" --screenshot /tmp/rb-files-tampered.png --screenshot-after 3000 /home/tester/Demo
+          python3 tests/check_screenshot.py /tmp/rb-files-rose.png /tmp/rb-files-dawn.png /tmp/rb-files-tampered.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-screenshots
+          path: /tmp/rb-files-*.png
+
+  windows:
+    name: Windows (MSVC, Qt 6)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.*'
+          cache: true
+      - name: Build
+        shell: pwsh
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DRBFILES_VERSION="$(Get-Content VERSION)-ci"
+          cmake --build build
+      - name: Core tests
+        run: ctest --test-dir build --output-on-failure
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run it and take a picture
+        shell: pwsh
+        run: |
+          python -m pip install --quiet pillow
+          python tests/demo_folder.py "$env:RUNNER_TEMP\Demo"
+          windeployqt --no-translations build/rb-files.exe
+          $p = Start-Process -FilePath build/rb-files.exe -ArgumentList '--theme','rose','--size','1100x660','--select','"Harborlight notes.rbicrate"','--screenshot','rb-files-windows.png','--screenshot-after','4000',"$env:RUNNER_TEMP\Demo" -PassThru -Wait
+          if (-not (Test-Path rb-files-windows.png)) { throw "no screenshot" }
+          python tests/check_screenshot.py rb-files-windows.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-screenshot
+          path: rb-files-windows.png

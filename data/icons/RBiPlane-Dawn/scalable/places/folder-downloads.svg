@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<!-- RBiPlane icons. Made by tools/build.py in https://github.com/Edx-X11/RBiPlaneDE (MIT). -->
+<defs><linearGradient id="ffolderdownloads" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d5949e"/><stop offset="1" stop-color="#c46b78"/></linearGradient><linearGradient id="sfolderdownloads" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.42"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0.03"/></linearGradient></defs>
+<path d="M6 16 Q6 12 10 12 H23.5 L28.5 17 H54 Q58 17 58 21 V48 Q58 52 54 52 H10 Q6 52 6 48 Z" style="fill:#894b54"/>
+<rect x="10" y="19.5" width="44" height="24" rx="3" style="fill:#ffffff;fill-opacity:0.9"/>
+<rect x="6" y="23" width="52" height="29" rx="5" style="fill:url(#ffolderdownloads)"/>
+<rect x="6.5" y="23.5" width="51" height="28" rx="4.5" style="fill:url(#sfolderdownloads);stroke:#ffffff;stroke-opacity:0.38;stroke-width:1"/>
+<g transform="translate(23.00,28.50) scale(0.7500)" style="fill:none;stroke:#4a292e;stroke-opacity:0.82;stroke-width:3.200;stroke-linecap:round;stroke-linejoin:round"><path d="M12 3.5 V15 M7 10 L12 15 L17 10 M5 20 H19"/></g>
+</svg>

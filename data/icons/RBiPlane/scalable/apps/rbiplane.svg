@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<!-- RBiPlane icons. Made by tools/build.py in https://github.com/Edx-X11/RBiPlaneDE (MIT). -->
+<defs><linearGradient id="ptplane" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#c46b78"/><stop offset="1" stop-color="#4a2735"/></linearGradient><linearGradient id="phplane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.30"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs>
+<rect x="5" y="6" width="54" height="54" rx="14" style="fill:#000000;fill-opacity:0.18"/>
+<rect x="5" y="4" width="54" height="54" rx="14" style="fill:url(#ptplane)"/>
+<rect x="5.5" y="4.5" width="53" height="53" rx="13.5" style="fill:url(#phplane);stroke:#ffffff;stroke-opacity:0.28;stroke-width:1"/>
+<svg xmlns="http://www.w3.org/2000/svg" x="12" y="11" width="40" height="40" viewBox="0 0 64 64">
+<defs><linearGradient id="sheenplane" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.6" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs>
+<polygon points="56,8 7,29 27,37" style="fill:#e7a3ad"/>
+<polygon points="56,8 27,37 35,57" style="fill:#c46b78"/>
+<polygon points="27,37 31,44 35,57" style="fill:#8c6bc7"/>
+<polygon points="56,8 7,29 27,37" style="fill:url(#sheenplane)"/>
+<polyline points="7,29 56,8 35,57" style="fill:none;stroke:#ffffff;stroke-opacity:0.55;stroke-width:1.4;stroke-linejoin:round"/>
+</svg>
+</svg>

@@ -1,0 +1,25 @@
+// RB-Files: the places on the left: home and its folders, drives, and the bin. (MIT)
+#pragma once
+
+#include <QTreeWidget>
+
+namespace rbfiles {
+
+class Sidebar : public QTreeWidget {
+    Q_OBJECT
+public:
+    explicit Sidebar(QWidget *parent = nullptr);
+    void refresh();                         // drives come and go
+    void showPath(const QString &path);     // highlights the place you're in, if it's one
+
+signals:
+    void placeChosen(const QString &path);
+
+private:
+    QTreeWidgetItem *section(const QString &title);
+    void addPlace(QTreeWidgetItem *section, const QString &label, const QString &path, const QString &icon);
+};
+
+QString trashFilesPath();   // where the bin's files are, or empty where RB-Files can't show it
+
+} // namespace rbfiles

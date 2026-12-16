@@ -1,0 +1,33 @@
+# Maintainer: E_DX (Edx-X11) <142403504+Edx-X11@users.noreply.github.com>
+# RB-Files for Arch Linux and CachyOS. Each GitHub release carries this PKGBUILD with the
+# version and checksum filled in, and a package built from it.
+pkgname=rb-files
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc="A file manager for Linux, Windows and RBI OS, in E_DX Rose, that checks .rbicrate archives"
+arch=('x86_64')
+url="https://github.com/Edx-X11/RB-Files"
+license=('MIT')
+depends=('qt6-base' 'qt6-svg')
+makedepends=('cmake' 'ninja')
+options=('!debug')
+optdepends=('rb-term: Open RB-Term here (F4)'
+            'rbiscript: Run in RB-Term for .rbis scripts'
+            'rbicrate: Open in RBI Crate'
+            'edx-quill: Open in EDX Quill')
+source=("$pkgname-$pkgver.tar.gz::$url/releases/download/v$pkgver/$pkgname-$pkgver-source.tar.gz")
+sha256sums=('@SHA256@')
+
+build() {
+    cmake -S "$pkgname-$pkgver" -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+        -DRBFILES_VERSION="$pkgver" -DRBFILES_BUILD_TESTS=ON
+    cmake --build build
+}
+
+check() {
+    ctest --test-dir build --output-on-failure
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+}
