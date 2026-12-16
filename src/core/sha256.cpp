@@ -1,6 +1,7 @@
 // RB-Files: SHA-256, as FIPS 180-4 sets it out. (MIT)
 #include "sha256.h"
 
+#include <algorithm>
 #include <cstring>
 
 namespace rbfiles {

@@ -1,5 +1,6 @@
 // RB-Files: a small JSON reader, enough for .rbicrate manifests. (MIT)
 #pragma once
+#include <cstdint>
 #include <map>
 #include <memory>
 #include <optional>

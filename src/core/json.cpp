@@ -2,6 +2,7 @@
 #include "json.h"
 
 #include <cctype>
+#include <cstdint>
 #include <cstdlib>
 
 namespace rbfiles {
