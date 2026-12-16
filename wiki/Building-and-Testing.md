@@ -27,6 +27,7 @@ Needs CMake 3.21+, a C++20 compiler and Qt 6.4+ (Widgets and Svg).
 | ZIP | `src/core/zip.*` | the central directory (and ZIP64), stored and deflated entries, CRC-32 checks |
 | JSON | `src/core/json.*` | a strict reader for manifests |
 | Crates | `src/core/crate.*` | the .rbicrate v1.0 checks, and earlier crates |
+| Unpacking | `src/core/unpack.*` | zips and crates into a folder: every path checked first, nothing overwritten, undone if stopped |
 | Helpers | `src/core/files.*` | sizes, RBI file types, copy names, names Windows allows |
 | Window | `src/app/` | Qt: the window, places, path bar, info panel, icons, file operations, theme |
 
@@ -34,11 +35,12 @@ The core has no Qt and no zlib, so it's tested on its own and builds anywhere.
 
 ## Tests
 
-`tests/core_tests.cpp` (117 checks) runs the SHA-256 test vectors (including a million a's fed in
+`tests/core_tests.cpp` (140 checks) runs the SHA-256 test vectors (including a million a's fed in
 odd-sized pieces), a fixed-Huffman stream and hand-made stored blocks, a ZIP with stored entries,
 every deflate level, random data, an empty file, a folder and a comment; JSON edge cases; and the
 crate checks: RBI Crate's good and tampered samples, an earlier crate, a crate with a path that
-climbs out, and a file renamed inside an archive. `tests/make_fixtures.py` made the test archives.
+climbs out, and a file renamed inside an archive; and unpacking, which must refuse the tampered and
+unsafe crates, never overwrite, and leave nothing behind when stopped. `tests/make_fixtures.py` made the test archives.
 
 CI builds RB-Files on Arch Linux and Windows, runs the tests, then opens a demo folder
 (`tests/demo_folder.py`) with a crate selected, in Rose and Rose Dawn, takes screenshots, and

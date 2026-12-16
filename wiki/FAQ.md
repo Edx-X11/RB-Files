@@ -13,8 +13,9 @@ RB-Files carries the RBiPlane icons so it looks the same on every system. Anythi
 draw comes from your own theme, then the system's icons.
 
 **Can it open zip files?**
-Not yet: it shows them, and opens them with whatever your system uses. Looking inside zips is on the
-[[Roadmap]] (the ZIP reader is already there, for crates).
+It extracts them (right-click, **Extract here**) with its own ZIP reader. Browsing inside a zip as if
+it were a folder is on the [[Roadmap]]; until then, double-clicking opens it with whatever your system
+uses.
 
 **Where are its settings?**
 `~/.config/RBIndustries/RB-Files.conf` on Linux, and the registry under

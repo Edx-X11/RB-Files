@@ -13,6 +13,8 @@ you select them, and opens [RB-Term](https://github.com/Edx-X11/-RB-Term) where 
   [.rbicrate spec](https://github.com/Edx-X11/rbicrate/blob/main/spec/SPEC.md) says a reader must:
   every file's SHA-256 and size, files missing or slipped in, unsafe paths. It shows the crate's
   name, kind, author and tags, and exactly what changed
+- **Extract here** for zips and **Unpack here** for crates, which are checked first and refused if
+  they've changed, unless you say otherwise
 - **RBI built in:** Open RB-Term here (F4), run `.rbis` scripts in RB-Term, open crates in RBI Crate
   and documents in EDX Quill
 - **Copy, cut, paste and drag** files and folders, with progress; copies never overwrite: you get

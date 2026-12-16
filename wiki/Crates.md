@@ -37,5 +37,14 @@ was sealed and its tags.
 are checked too, with the same hash, completeness and path checks, and marked "an earlier rbi
 crate".
 
+## Unpacking
+
+Right-click a crate and choose **Unpack here (checked first)**. RB-Files checks the crate again, then
+unpacks the files from its `files/` folder into a new folder beside it, named after the crate (or
+"name (copy)" if that's taken). As the spec requires, a crate that has changed since it was sealed
+isn't unpacked unless you say so: RB-Files asks, and Cancel is the default. A crate with a path that
+could escape the folder is never unpacked. If anything goes wrong, or you press Stop, the new folder
+is removed.
+
 With [RBI Crate](https://github.com/Edx-X11/rbicrate) installed, **Open in RBI Crate** opens the
-crate there, to look inside, unpack or re-seal it. RB-Files only reads crates; it never changes them.
+crate there, to look inside, unpack or re-seal it. RB-Files never changes crates.

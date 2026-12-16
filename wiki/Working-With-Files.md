@@ -35,6 +35,13 @@ contain `/ \ : * ? " < > |`, or end in a space or a dot, so it works on Windows 
 
 **New folder** (Ctrl+Shift+N) and **New empty file** are in the menu and on right-click.
 
+## Zips
+
+Right-click a `.zip` (or `.jar`) and choose **Extract here**: everything in it goes into a new folder
+beside it, named after it. Nothing already there is overwritten, and a zip with a path that could
+climb out of that folder isn't extracted at all. `.rbicrate` files are unpacked the same way, after
+they're checked; see [[Crates]].
+
 ## Hidden files
 
 Ctrl+H shows and hides files whose names start with a dot (and Windows' hidden files). RB-Files

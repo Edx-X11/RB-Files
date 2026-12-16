@@ -19,7 +19,8 @@ option(RBFILES_BUILD_TESTS "Build the tests" ON)
 
 # the core: ZIP, DEFLATE, SHA-256, JSON, .rbicrate checks and file helpers. No Qt, no zlib.
 add_library(rbfiles_core STATIC
-  src/core/inflate.cpp src/core/sha256.cpp src/core/zip.cpp src/core/json.cpp src/core/crate.cpp src/core/files.cpp)
+  src/core/inflate.cpp src/core/sha256.cpp src/core/zip.cpp src/core/json.cpp src/core/crate.cpp src/core/files.cpp
+  src/core/unpack.cpp)
 target_include_directories(rbfiles_core PUBLIC src/core)
 if(MSVC)
   target_compile_options(rbfiles_core PRIVATE /W4 /utf-8)

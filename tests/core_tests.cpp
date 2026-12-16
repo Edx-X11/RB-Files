@@ -5,7 +5,10 @@
 #include "inflate.h"
 #include "json.h"
 #include "sha256.h"
+#include "unpack.h"
 #include "zip.h"
+
+#include <filesystem>
 
 #include <cstdio>
 #include <fstream>
@@ -220,6 +223,62 @@ static void crates()
     CHECK(hasIssue(gone, CrateIssue::Kind::UntrackedEntry, "readmX.txt"));
 }
 
+static std::string tempDir(const char *name)
+{
+    auto d = std::filesystem::temp_directory_path() / (std::string("rbfiles-test-") + name);
+    std::filesystem::remove_all(d);
+    std::filesystem::create_directories(d);
+    return d.string();
+}
+
+static void unpacking()
+{
+    std::puts("Unpacking: a zip, a crate, a changed crate, an unsafe crate");
+    CHECK(safeRelativePath("a/b.txt"));
+    CHECK(!safeRelativePath("../a"));
+    CHECK(!safeRelativePath("a/../../b"));
+    CHECK(!safeRelativePath("/etc/passwd"));
+    CHECK(!safeRelativePath("C:/x"));
+    CHECK(!safeRelativePath("a\\b"));
+
+    const std::string zdir = tempDir("zip");
+    auto z = unpackZip(data("zips.zip"), zdir);
+    CHECK(z.ok);
+    CHECK_EQ(z.written.size(), size_t(8));
+    CHECK_EQ(slurp(zdir + "/folder/small.txt"), std::string("hi"));
+    CHECK(std::filesystem::is_directory(zdir + "/folder"));
+    // again into the same folder: everything's there already, so nothing is touched
+    auto again = unpackZip(data("zips.zip"), zdir);
+    CHECK(!again.ok);
+    CHECK(again.error.find("already there") != std::string::npos);
+    // stopping part way removes what was written
+    const std::string sdir = tempDir("stop");
+    int calls = 0;
+    auto stopped = unpackZip(data("zips.zip"), sdir, [&](uint64_t, uint64_t) { return ++calls < 3; });
+    CHECK(!stopped.ok);
+    CHECK(std::filesystem::is_empty(sdir) || !std::filesystem::exists(sdir + "/stored.txt"));
+
+    const std::string cdir = tempDir("crate");
+    auto c = unpackCrate(data("harborlight.rbicrate"), cdir);
+    CHECK(c.ok);
+    CHECK_EQ(c.written.size(), size_t(3));
+    CHECK(std::filesystem::exists(cdir + "/media/banner.png"));
+    CHECK(!std::filesystem::exists(cdir + "/rbi-crate.json"));
+
+    const std::string tdir = tempDir("tampered");
+    auto t = unpackCrate(data("harborlight-tampered.rbicrate"), tdir);
+    CHECK(!t.ok);
+    CHECK(std::filesystem::is_empty(tdir));
+    auto forced = unpackCrate(data("harborlight-tampered.rbicrate"), tdir, true);
+    CHECK(forced.ok);
+
+    const std::string udir = tempDir("unsafe");
+    auto u = unpackCrate(data("unsafe.rbicrate"), udir, true);
+    CHECK(!u.ok);
+    CHECK(std::filesystem::is_empty(udir));
+    for (const auto &d : {zdir, sdir, cdir, tdir, udir}) std::filesystem::remove_all(d);
+}
+
 static void helpers()
 {
     std::puts("File helpers");
@@ -263,6 +322,7 @@ int main()
     zipReading();
     jsonParsing();
     crates();
+    unpacking();
     helpers();
     std::printf("%d checks passed, %d failed\n", g_checks - g_failed, g_failed);
     return g_failed ? 1 : 0;

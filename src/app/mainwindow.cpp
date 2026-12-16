@@ -527,6 +527,12 @@ void MainWindow::contextMenu(const QPoint &pos)
             }
             if (lower.endsWith(QLatin1String(".rbis")))
                 menu.addAction(tr("Run in RB-Term"), this, [this, f] { runScript(f.absoluteFilePath()); });
+            if (fileops::canUnpack(f.fileName()))
+                menu.addAction(lower.endsWith(QLatin1String(".rbicrate")) ? tr("Unpack here (checked first)") : tr("Extract here"), this, [this, f] {
+                    const auto r = fileops::unpackHere(f.absoluteFilePath(), this);
+                    report(r.failed, tr("Unpacking"));
+                    afterOperation(r.created);
+                });
             if (lower.endsWith(QLatin1String(".rbicrate")) && !QStandardPaths::findExecutable(QStringLiteral("rbicrate")).isEmpty())
                 menu.addAction(tr("Open in RBI Crate"), this, [this, f] { openWith(QStringLiteral("rbicrate"), f.absoluteFilePath()); });
             if ((lower.endsWith(QLatin1String(".quill.json")) || lower.endsWith(QLatin1String(".docx"))) &&

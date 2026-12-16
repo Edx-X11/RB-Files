@@ -1,6 +1,8 @@
 // RB-Files: file operations. (MIT)
 #include "fileops.h"
+#include "crate.h"
 #include "files.h"
+#include "unpack.h"
 
 #include <QApplication>
 #include <QDateTime>
@@ -9,6 +11,7 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QMessageBox>
 #include <QProgressDialog>
 
 namespace rbfiles::fileops {
@@ -267,6 +270,66 @@ QString rename(const QString &path, const QString &newName, QString *error)
         return {};
     }
     return target;
+}
+
+bool canUnpack(const QString &fileName)
+{
+    const QString l = fileName.toLower();
+    return l.endsWith(QLatin1String(".zip")) || l.endsWith(QLatin1String(".jar")) || l.endsWith(QLatin1String(".rbicrate"));
+}
+
+Result unpackHere(const QString &archive, QWidget *parent)
+{
+    Result r;
+    const QFileInfo fi(archive);
+    const bool crate = fi.fileName().toLower().endsWith(QLatin1String(".rbicrate"));
+    bool evenIfChanged = false;
+    if (crate) {
+        const CrateReport report = verifyCrate(QFile::encodeName(archive).toStdString());
+        if (!report.isCrate) {
+            r.failed << fi.fileName() + QStringLiteral(": ") + QString::fromStdString(report.error);
+            return r;
+        }
+        if (!report.verified) {
+            const auto answer = QMessageBox::warning(parent, QObject::tr("Unpack a changed crate?"),
+                QObject::tr("“%1” has changed since it was sealed (%n problems). Its files may not be what its maker packed.\n\n"
+                            "Unpack it anyway?", nullptr, int(report.issues.size())).arg(fi.fileName()),
+                QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel);
+            if (answer != QMessageBox::Yes) {
+                r.cancelled = true;
+                return r;
+            }
+            evenIfChanged = true;
+        }
+    }
+    QString stem = fi.fileName();
+    stem.truncate(stem.lastIndexOf(QLatin1Char('.')));
+    if (stem.isEmpty()) stem = QObject::tr("Unpacked");
+    const QString folder = QDir(fi.absolutePath()).filePath(freeName(fi.absolutePath(), stem));
+    if (!QDir().mkdir(folder)) {
+        r.failed << fi.fileName() + QObject::tr(": couldn't make a folder to unpack into");
+        return r;
+    }
+    Progress progress(QObject::tr("Unpacking…"), 1000, parent);
+    progress.label(fi.fileName());
+    qint64 last = 0;
+    auto onProgress = [&](uint64_t done, uint64_t total) {
+        const qint64 scaled = total ? qint64(done * 1000 / total) : 0;
+        const bool go = progress.advance(scaled - last);
+        last = scaled;
+        return go;
+    };
+    const std::string dest = QFile::encodeName(folder).toStdString();
+    const std::string src = QFile::encodeName(archive).toStdString();
+    const UnpackResult u = crate ? unpackCrate(src, dest, evenIfChanged, onProgress) : unpackZip(src, dest, onProgress);
+    if (!u.ok) {
+        QDir(folder).removeRecursively();
+        if (u.error == "stopped") r.cancelled = true;
+        else r.failed << fi.fileName() + QStringLiteral(": ") + QString::fromStdString(u.error);
+        return r;
+    }
+    r.created << folder;
+    return r;
 }
 
 } // namespace rbfiles::fileops

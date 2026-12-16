@@ -22,6 +22,11 @@ QString newFolder(const QString &dir, const QString &name, QString *error);
 QString newFile(const QString &dir, const QString &name, QString *error);
 QString rename(const QString &path, const QString &newName, QString *error);   // the new path, or empty
 
+// Unpacks a .zip (or .jar) or .rbicrate into a new folder beside it, named after it. A crate that
+// has changed since it was sealed is unpacked only if the person says so.
+Result unpackHere(const QString &archive, QWidget *parent);
+bool canUnpack(const QString &fileName);
+
 // True when target is source or inside it (a folder can't go into itself).
 bool isInside(const QString &target, const QString &source);
 
