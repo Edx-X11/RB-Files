@@ -60,6 +60,22 @@ public:
         if (role == Qt::TextAlignmentRole && index.column() == 1) return QVariant(int(Qt::AlignRight | Qt::AlignVCenter));
         return QFileSystemModel::data(index, role);
     }
+    // renaming in place: the same rules as everywhere else in RB-Files (names Windows can use too)
+    bool setData(const QModelIndex &index, const QVariant &value, int role) override
+    {
+        if (role == Qt::EditRole && index.column() == 0) {
+            const QString name = value.toString().trimmed();
+            if (name == fileName(index)) return false;
+            std::string why;
+            if (badFileName(name.toStdString(), &why)) {
+                QMessageBox::warning(QApplication::activeWindow(), QObject::tr("Rename"),
+                                     QObject::tr("“%1” can't be used: %2.").arg(name, QString::fromStdString(why)));
+                return false;
+            }
+            return QFileSystemModel::setData(index, name, role);
+        }
+        return QFileSystemModel::setData(index, value, role);
+    }
 };
 
 MainWindow::MainWindow(const QString &theme, QWidget *parent)

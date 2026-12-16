@@ -1,0 +1,74 @@
+name: Pages
+
+# Builds files.etworks.xyz from wiki/ (the guide) and site/. The build runs RB-Files in Rose and
+# Rose Dawn and puts those screenshots on the home page. Runs after every release too, so the
+# download button names the newest version.
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'wiki/**', '.github/workflows/pages.yml']
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+    steps:
+      - name: Tools
+        run: |
+          pacman -Syu --noconfirm --needed base-devel cmake ninja git python python-pillow python-markdown github-cli \
+            qt6-base qt6-svg noto-fonts ttf-dejavu shared-mime-info >/dev/null
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Look up the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out
+          gh api "repos/${GITHUB_REPOSITORY}/releases/latest" > out/release.json 2>/dev/null || echo '{}' > out/release.json
+      - name: Build RB-Files and take pictures
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DRBFILES_BUILD_TESTS=OFF
+          cmake --build build
+          useradd -m tester
+          chown -R tester build
+          mkdir -p /tmp/shots && chmod 777 /tmp/shots
+          python3 tests/demo_folder.py /home/tester/Demo
+          chown -R tester /home/tester
+          for theme in rose dawn; do
+            runuser -u tester -- env HOME=/home/tester QT_QPA_PLATFORM=offscreen ./build/rb-files --theme $theme --size 1100x660 \
+              --select "Harborlight notes.rbicrate" --screenshot "/tmp/shots/rb-files-$theme.png" --screenshot-after 3000 /home/tester/Demo || true
+          done
+          runuser -u tester -- env HOME=/home/tester QT_QPA_PLATFORM=offscreen ./build/rb-files --theme rose --size 1100x660 --details \
+            --select "Harborlight notes (changed).rbicrate" --screenshot /tmp/shots/rb-files-tampered.png --screenshot-after 3000 /home/tester/Demo || true
+      - name: Build the site
+        run: python3 site/build.py --release out/release.json --shots /tmp/shots --out _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
