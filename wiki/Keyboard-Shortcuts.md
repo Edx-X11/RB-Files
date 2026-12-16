@@ -20,3 +20,7 @@
 | Ctrl+Shift+N | new folder |
 | Ctrl+Alt+C | copy the location of what's selected (or of this folder) |
 | Ctrl+N | new window |
+| Ctrl+T | new tab, in this folder |
+| Ctrl+W | close the tab |
+| Ctrl+Tab, Ctrl+Shift+Tab | next and previous tab |
+| middle-click a folder | open it in a new tab |

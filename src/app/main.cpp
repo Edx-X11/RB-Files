@@ -61,9 +61,22 @@ int main(int argc, char **argv)
         if (wh.size() == 2) window.resize(wh[0].toInt(), wh[1].toInt());
     }
     const QStringList rest = parser.positionalArguments();
-    QString start = rest.isEmpty() ? QDir::homePath() : rest.first();
-    if (start.startsWith(QLatin1String("file://"))) start = QUrl(start).toLocalFile();
-    window.navigate(QFileInfo(start).absoluteFilePath());
+    // with no folder given, the tabs from last time (or Home); every folder given opens a tab
+    if (rest.isEmpty() || parser.isSet(shotOpt)) {
+        if (!rest.isEmpty() || !window.restoreTabs()) {
+            QString start = rest.isEmpty() ? QDir::homePath() : rest.first();
+            if (start.startsWith(QLatin1String("file://"))) start = QUrl(start).toLocalFile();
+            window.navigate(QFileInfo(start).absoluteFilePath());
+        }
+    } else {
+        for (int i = 0; i < rest.size(); ++i) {
+            QString p = rest[i];
+            if (p.startsWith(QLatin1String("file://"))) p = QUrl(p).toLocalFile();
+            p = QFileInfo(p).absoluteFilePath();
+            if (i == 0) window.navigate(p);
+            else window.newTab(p);
+        }
+    }
     if (parser.isSet(detailsOpt)) QMetaObject::invokeMethod(&window, [&window] {
         for (QAction *a : window.actions())
             if (a->shortcut() == QKeySequence(Qt::CTRL | Qt::Key_2)) a->trigger();

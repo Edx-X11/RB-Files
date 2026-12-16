@@ -27,6 +27,8 @@ or build it from the release's `PKGBUILD` with `makepkg -si`.
   names containing what you type; icons or details; Open RB-Term here; the info panel; and the
   menu (new window, new folder, new empty file, hidden files, colours, about).
 - **Middle:** the folder. Double-click or press Enter to open; right-click for everything else.
+  Ctrl+T opens a new tab, and middle-clicking a folder opens it in one; the tab bar appears once
+  there's more than one tab, and RB-Files reopens your tabs next time.
 - **Right:** the info panel (F11): what's selected, its size and dates, a preview of pictures and
   text, and for crates, the full check. See [[Crates]].
 - **Bottom:** how many folders and files, what's selected, and the space left on this drive.
@@ -34,9 +36,10 @@ or build it from the release's `PKGBUILD` with `makepkg -si`.
 ## Starting it
 
 ```sh
-rb-files                       # your home folder
+rb-files                       # the tabs you had open last time (or your home folder)
 rb-files ~/Projects            # a folder
 rb-files ~/Downloads/notes.rbicrate   # the folder, with that file selected
+rb-files ~/Projects ~/Downloads        # each in its own tab
 rb-files --details --theme dawn .
 ```
 

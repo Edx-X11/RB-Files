@@ -18,6 +18,7 @@ class QLineEdit;
 class QListView;
 class QMenu;
 class QStackedWidget;
+class QTabBar;
 class QToolButton;
 class QTreeView;
 
@@ -33,6 +34,8 @@ public:
     explicit MainWindow(const QString &theme = {}, QWidget *parent = nullptr);
     void navigate(const QString &path, bool remember = true);
     void selectName(const QString &name);   // for --select, and after creating something
+    void newTab(const QString &path);
+    bool restoreTabs();                     // the tabs open last time; false if there were none
     QString currentPath() const { return m_path; }
 
 protected:
@@ -68,6 +71,9 @@ private:
     void runScript(const QString &file);
     void openWith(const QString &program, const QString &file);
     void report(const QStringList &failed, const QString &what);
+    void switchToTab(int index);
+    void closeTab(int index);
+    void syncTab();
     void afterOperation(const QStringList &created);
 
     QSettings m_settings;
@@ -93,6 +99,17 @@ private:
         *m_copyPath_a, *m_newWindow_a, *m_selectAll_a, *m_open_a;
     QToolButton *m_menuButton = nullptr;
     QAction *m_searchIcon = nullptr;
+
+    // Tabs: each remembers its folder and its back and forward lists; the views show the current one.
+    struct Tab {
+        QString path;
+        QStringList back, forward;
+    };
+    QTabBar *m_tabBar = nullptr;
+    QList<Tab> m_tabs;
+    int m_tab = -1;
+    bool m_switching = false;
+    QAction *m_newTab_a = nullptr, *m_closeTab_a = nullptr, *m_nextTab_a = nullptr, *m_prevTab_a = nullptr;
 };
 
 } // namespace rbfiles
