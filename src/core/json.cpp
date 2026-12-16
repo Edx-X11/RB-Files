@@ -86,10 +86,10 @@ private:
             case 'r': out += '\r'; break;
             case 't': out += '\t'; break;
             case 'u': {
-                uint32_t v;
+                uint32_t v = 0;
                 if (!hex4(v)) return false;
                 if (v >= 0xD800 && v < 0xDC00) {   // a surrogate pair
-                    uint32_t lo;
+                    uint32_t lo = 0;
                     if (s.compare(i, 2, "\\u") != 0) return fail("half a surrogate pair");
                     i += 2;
                     if (!hex4(lo) || lo < 0xDC00 || lo > 0xDFFF) return fail("half a surrogate pair");

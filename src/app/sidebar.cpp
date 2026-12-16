@@ -81,7 +81,7 @@ void Sidebar::refresh()
             addPlace(places, tr(s.label), p, IconProvider::folderIconName(p));
     }
     const QString trash = trashFilesPath();
-    if (!trash.isEmpty()) {
+    if (!trash.isEmpty() && QDir().mkpath(trash)) {   // the bin's folder appears on first use; make it so it can be opened
         const bool full = QDir(trash).exists() && !QDir(trash).isEmpty(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot);
         addPlace(places, tr("Bin"), trash, full ? QStringLiteral("user-trash-full") : QStringLiteral("user-trash"));
     }

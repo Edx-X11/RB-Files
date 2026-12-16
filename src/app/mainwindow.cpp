@@ -25,6 +25,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListView>
+#include <QLocale>
 #include <QMenu>
 #include <QMessageBox>
 #include <QMimeData>
@@ -44,6 +45,23 @@
 
 namespace rbfiles {
 
+// Sizes and dates the way the rest of RB-Files shows them: "14 KB", "16 Dec 2026, 13:56".
+class FileModel : public QFileSystemModel {
+public:
+    using QFileSystemModel::QFileSystemModel;
+    QVariant data(const QModelIndex &index, int role) const override
+    {
+        if (role == Qt::DisplayRole && index.column() == 1) {
+            if (isDir(index)) return QString();
+            return QString::fromStdString(humanSize(quint64(size(index))));
+        }
+        if (role == Qt::DisplayRole && index.column() == 3)
+            return QLocale().toString(lastModified(index), QStringLiteral("d MMM yyyy, HH:mm"));
+        if (role == Qt::TextAlignmentRole && index.column() == 1) return QVariant(int(Qt::AlignRight | Qt::AlignVCenter));
+        return QFileSystemModel::data(index, role);
+    }
+};
+
 MainWindow::MainWindow(const QString &theme, QWidget *parent)
     : QMainWindow(parent), m_settings(QStringLiteral("RBIndustries"), QStringLiteral("RB-Files"))
 {
@@ -52,7 +70,7 @@ MainWindow::MainWindow(const QString &theme, QWidget *parent)
     m_palette = &themePalette(m_themeSetting);
     useIconTheme(*m_palette);
 
-    m_model = new QFileSystemModel(this);
+    m_model = new FileModel(this);
     m_model->setIconProvider(&m_icons);
     m_model->setReadOnly(false);   // renaming in place
     m_model->setNameFilterDisables(false);
@@ -116,6 +134,7 @@ void MainWindow::buildActions()
     m_info_a = make(tr("Info panel"), QKeySequence(Qt::Key_F11), [this] {
         m_info->setVisible(m_info_a->isChecked());
         m_settings.setValue(QStringLiteral("infoPanel"), m_info_a->isChecked());
+        selectionChanged();
     });
     m_info_a->setCheckable(true);
     m_terminal_a = make(tr("Open RB-Term here"), QKeySequence(Qt::Key_F4), [this] { openTerminal(m_path); });
@@ -219,10 +238,9 @@ void MainWindow::buildLayout()
     m_iconView->setResizeMode(QListView::Adjust);
     m_iconView->setMovement(QListView::Static);
     m_iconView->setIconSize(QSize(48, 48));
-    m_iconView->setGridSize(QSize(112, 100));
+    m_iconView->setGridSize(QSize(118, 104));   // room for two lines of name
     m_iconView->setWordWrap(true);
     m_iconView->setTextElideMode(Qt::ElideMiddle);
-    m_iconView->setUniformItemSizes(true);
     m_iconView->setSpacing(4);
 
     m_detailView = new QTreeView(this);
@@ -420,7 +438,7 @@ void MainWindow::selectionChanged()
     m_trash_a->setEnabled(any);
     m_delete_a->setEnabled(any);
     m_open_a->setEnabled(any);
-    if (m_info->isVisible() && !m_path.isEmpty()) m_info->showFiles(sel, m_path);
+    if (!m_info->isHidden() && !m_path.isEmpty()) m_info->showFiles(sel, m_path);   // isHidden: works before the window shows
     updateStatus();
 }
 
