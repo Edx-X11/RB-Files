@@ -852,7 +852,7 @@ void MainWindow::syncTab()
     if (m_switching) return;
     if (m_tabs.isEmpty()) {   // the first folder opens the first tab
         m_switching = true;
-        m_tabs.append({});
+        m_tabs.append(Tab{});
         m_tab = m_tabBar->addTab(QString());
         m_tabBar->setCurrentIndex(m_tab);
         m_switching = false;
@@ -874,7 +874,7 @@ void MainWindow::newTab(const QString &path)
         return;
     }
     m_switching = true;
-    m_tabs.append({path, {}, {}});
+    m_tabs.append(Tab{path, {}, {}});
     const int i = m_tabBar->addTab(QFileInfo(path).fileName());
     m_switching = false;
     m_tabBar->setCurrentIndex(i);   // switchToTab does the rest
