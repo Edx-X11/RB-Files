@@ -1,8 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-<!-- RBiPlane icons. Made by tools/build.py in https://github.com/Edx-X11/RBiPlaneDE (MIT). -->
-<defs><linearGradient id="tarbfiles" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#d18c96"/><stop offset="1" stop-color="#654d8f"/></linearGradient><linearGradient id="harbfiles" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.30"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs>
-<rect x="5" y="6" width="54" height="54" rx="14" style="fill:#000000;fill-opacity:0.18"/>
-<rect x="5" y="4" width="54" height="54" rx="14" style="fill:url(#tarbfiles)"/>
-<rect x="5.5" y="4.5" width="53" height="53" rx="13.5" style="fill:url(#harbfiles);stroke:#ffffff;stroke-opacity:0.28;stroke-width:1"/>
-<g transform="translate(17.00,16.00) scale(1.2500)" style="fill:none;stroke:#ffffff;stroke-opacity:1.0;stroke-width:2.080;stroke-linecap:round;stroke-linejoin:round"><path d="M3 7 Q3 5 5 5 H10 L12 7 H19 Q21 7 21 9 V17 Q21 19 19 19 H5 Q3 19 3 17 Z"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- RB-Files: a folder, with the green check it gives crates that verify. E_DX Rose, in the same style as the RBI Crate and EDX Quill icons. (MIT) -->
+  <title>RB-Files</title>
+  <rect x="8" y="8" width="240" height="240" rx="28" fill="#160c12"/>
+  <rect x="10" y="10" width="236" height="236" rx="26" fill="none" stroke="#4a2735" stroke-width="4"/>
+  <path d="M40 76 Q40 64 52 64 L100 64 L118 82 L204 82 Q216 82 216 94 L216 184 Q216 196 204 196 L52 196 Q40 196 40 184 Z" fill="#24131b" stroke="#e7a3ad" stroke-width="12" stroke-linejoin="round"/>
+  <line x1="46" y1="112" x2="210" y2="112" stroke="#c46b78" stroke-width="8"/>
+  <rect x="64" y="132" width="64" height="10" rx="5" fill="#c46b78"/>
+  <rect x="64" y="154" width="44" height="10" rx="5" fill="#c46b78"/>
+  <circle cx="192" cy="192" r="42" fill="#160c12"/>
+  <circle cx="192" cy="192" r="34" fill="#8fd6a5"/>
+  <path d="M176 192 L188 204 L209 180" fill="none" stroke="#160c12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

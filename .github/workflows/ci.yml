@@ -39,7 +39,7 @@ jobs:
           done
           runuser -u tester -- env HOME=/home/tester QT_QPA_PLATFORM=offscreen ./build/rb-files --theme rose --size 1100x660 --details \
             --select "Harborlight notes (changed).rbicrate" --screenshot /tmp/rb-files-tampered.png --screenshot-after 3000 /home/tester/Demo
-          python3 tests/check_screenshot.py /tmp/rb-files-rose.png /tmp/rb-files-dawn.png /tmp/rb-files-tampered.png
+          SCREENSHOT_FULL=1 python3 tests/check_screenshot.py /tmp/rb-files-rose.png /tmp/rb-files-dawn.png /tmp/rb-files-tampered.png
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -74,7 +74,7 @@ jobs:
           windeployqt --no-translations build/rb-files.exe
           $p = Start-Process -FilePath build/rb-files.exe -ArgumentList '--theme','rose','--size','1100x660','--select','"Harborlight notes.rbicrate"','--screenshot','rb-files-windows.png','--screenshot-after','4000',"$env:RUNNER_TEMP\Demo" -PassThru -Wait
           if (-not (Test-Path rb-files-windows.png)) { throw "no screenshot" }
-          python tests/check_screenshot.py rb-files-windows.png
+          $env:SCREENSHOT_FULL="1"; python tests/check_screenshot.py rb-files-windows.png
       - uses: actions/upload-artifact@v4
         if: always()
         with:
