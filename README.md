@@ -17,6 +17,10 @@ It checks <a href="https://rbicrate.etworks.xyz/">.rbicrate</a> archives the mom
 
 ![RB-Files in Rose: places on the left, a folder of files, and a crate verified in the info panel](docs/screenshot-rose.png)
 
+<p align="center"><img src="docs/screenshot-tampered.png" alt="A crate that was changed after sealing, with each problem listed" width="49%"> <img src="docs/screenshot-dawn.png" alt="RB-Files in Rose Dawn" width="49%"></p>
+
+<sub>Screenshots from CI, taken on every change: Arch Linux, and <a href="docs/screenshot-windows.png">Windows</a>.</sub>
+
 ## Download
 
 Get the newest version from **[Releases](https://github.com/Edx-X11/RB-Files/releases/latest)**. Every push to `main` that passes its tests makes one.
