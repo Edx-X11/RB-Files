@@ -62,12 +62,8 @@ int main(int argc, char **argv)
     }
     const QStringList rest = parser.positionalArguments();
     // with no folder given, the tabs from last time (or Home); every folder given opens a tab
-    if (rest.isEmpty() || parser.isSet(shotOpt)) {
-        if (!rest.isEmpty() || !window.restoreTabs()) {
-            QString start = rest.isEmpty() ? QDir::homePath() : rest.first();
-            if (start.startsWith(QLatin1String("file://"))) start = QUrl(start).toLocalFile();
-            window.navigate(QFileInfo(start).absoluteFilePath());
-        }
+    if (rest.isEmpty()) {
+        if (!window.restoreTabs()) window.navigate(QDir::homePath());
     } else {
         for (int i = 0; i < rest.size(); ++i) {
             QString p = rest[i];
