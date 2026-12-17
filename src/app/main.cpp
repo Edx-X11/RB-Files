@@ -1,5 +1,6 @@
 // RB-Files: a file manager for Linux, Windows, macOS and RBI OS, in E_DX Rose. (MIT)
 #include "mainwindow.h"
+#include "updater.h"
 
 #include <QApplication>
 #include <QCommandLineParser>
@@ -55,9 +56,50 @@ int main(int argc, char **argv)
     QCommandLineOption shotOpt(QStringLiteral("screenshot"), QStringLiteral("Save a picture of the window and exit (for tests)."), QStringLiteral("file"));
     QCommandLineOption shotAfterOpt(QStringLiteral("screenshot-after"), QStringLiteral("Milliseconds to wait before --screenshot."), QStringLiteral("ms"), QStringLiteral("2000"));
     QCommandLineOption sizeOpt(QStringLiteral("size"), QStringLiteral("Window size, such as 1100x680."), QStringLiteral("WxH"));
-    parser.addOptions({themeOpt, selectOpt, detailsOpt, shotOpt, shotAfterOpt, sizeOpt});
+    QCommandLineOption feedOpt(QStringLiteral("update-feed"), QStringLiteral("Where to look for new versions (a GitHub release as JSON; for tests)."), QStringLiteral("url"));
+    QCommandLineOption checkOpt(QStringLiteral("check-updates"), QStringLiteral("Look for a new version without opening a window, download it if this copy can install it, and say what happened."));
+    QCommandLineOption installOpt(QStringLiteral("install-update"), QStringLiteral("With --check-updates: install what was downloaded."));
+    parser.addOptions({themeOpt, selectOpt, detailsOpt, shotOpt, shotAfterOpt, sizeOpt, feedOpt, checkOpt, installOpt});
     parser.addPositionalArgument(QStringLiteral("folder"), QStringLiteral("The folder (or file) to open. Your home folder if you leave it out."), QStringLiteral("[folder]"));
     parser.process(app);
+
+    rbfiles::Updater &updater = rbfiles::Updater::instance();
+    if (parser.isSet(feedOpt)) updater.setFeed(parser.value(feedOpt));
+    if (parser.isSet(checkOpt)) {
+        // no window: check, download if this copy installs updates itself, and report (for scripts and tests)
+        const bool installAfter = parser.isSet(installOpt);
+        if (!installAfter) updater.holdInstall();
+        QObject::connect(&updater, &rbfiles::Updater::changed, &app, [&updater, installAfter] {
+            using S = rbfiles::Updater::State;
+            const auto &r = updater.release();
+            switch (updater.state()) {
+            case S::UpToDate:
+                std::printf("up to date: %s is the newest (%s)\n", qPrintable(QCoreApplication::applicationVersion()), qPrintable(r.version));
+                QCoreApplication::exit(0);
+                break;
+            case S::Available:
+                if (!updater.canInstall()) {
+                    std::printf("available: %s at %s (%s)\n", qPrintable(r.version), qPrintable(r.url), qPrintable(updater.kindText()));
+                    QCoreApplication::exit(10);
+                }
+                break;
+            case S::Ready:
+                std::printf("ready: %s, checked against SHA256SUMS: %s\n", qPrintable(r.version), qPrintable(updater.readyFile()));
+                std::fflush(stdout);
+                if (!(installAfter && updater.install(false))) QCoreApplication::exit(10);
+                break;
+            case S::Failed:
+                std::printf("failed: %s\n", qPrintable(updater.error()));
+                QCoreApplication::exit(1);
+                break;
+            default:
+                break;
+            }
+            std::fflush(stdout);
+        });
+        updater.check(true);
+        return app.exec();
+    }
 
     rbfiles::MainWindow window(parser.value(themeOpt));
     if (parser.isSet(sizeOpt)) {
@@ -103,6 +145,8 @@ int main(int argc, char **argv)
         }
     } openFiles(&window);
     app.installEventFilter(&openFiles);
+
+    if (!parser.isSet(shotOpt)) QTimer::singleShot(4000, &updater, [&updater] { updater.checkIfDue(); });   // not while starting up
 
     if (parser.isSet(shotOpt)) {
         const QString file = parser.value(shotOpt);

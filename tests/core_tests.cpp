@@ -6,6 +6,7 @@
 #include "json.h"
 #include "sha256.h"
 #include "unpack.h"
+#include "update.h"
 #include "zip.h"
 
 #include <filesystem>
@@ -315,6 +316,32 @@ static void helpers()
     CHECK(!badFileName("£5 caf\xc3\xa9"));
 }
 
+static void updates()
+{
+    CHECK_EQ(versionNumbers("v0.1.17").size(), size_t(3));
+    CHECK_EQ(versionNumbers("0.1-ci").size(), size_t(2));
+    CHECK(versionNumbers("dev").empty());
+    CHECK_EQ(compareVersions("0.1.18", "0.1.17"), 1);
+    CHECK_EQ(compareVersions("v0.1.9", "0.1.10"), -1);   // numbers, not letters: 9 < 10
+    CHECK_EQ(compareVersions("0.2", "0.1.99"), 1);
+    CHECK_EQ(compareVersions("0.1", "0.1.0"), 0);
+    CHECK_EQ(compareVersions("0.1.13", "0.1-ci"), 1);      // a CI build counts as 0.1
+    CHECK_EQ(updateAsset(InstallKind::WindowsInstaller, "v0.1.20"), std::string("rb-files-0.1.20-windows-x64-setup.exe"));
+    CHECK_EQ(updateAsset(InstallKind::MacApp, "0.1.20"), std::string("rb-files-0.1.20-macos.dmg"));
+    CHECK(updateAsset(InstallKind::PackageManager, "0.1.20").empty());
+    CHECK(updateAsset(InstallKind::Source, "0.1.20").empty());
+    const std::string sums =
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  PKGBUILD\r\n"
+        "BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD *rb-files-0.1.20-windows-x64-setup.exe\n"
+        "not-a-hash  rb-files-0.1.20-macos.dmg\n"
+        "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1  rb-files-0.1.20-macos.dmg.extra\n";
+    CHECK_EQ(checksumFor(sums, "rb-files-0.1.20-windows-x64-setup.exe"),
+             std::string("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"));
+    CHECK_EQ(checksumFor(sums, "PKGBUILD"), std::string("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"));
+    CHECK(checksumFor(sums, "rb-files-0.1.20-macos.dmg").empty());   // a broken line, and a name that only starts the same
+    CHECK(checksumFor(sums, "missing").empty());
+}
+
 int main()
 {
     sha256Vectors();
@@ -324,6 +351,7 @@ int main()
     crates();
     unpacking();
     helpers();
+    updates();
     std::printf("%d checks passed, %d failed\n", g_checks - g_failed, g_failed);
     return g_failed ? 1 : 0;
 }

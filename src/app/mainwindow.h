@@ -28,6 +28,8 @@ class InfoPanel;
 class PathBar;
 class Sidebar;
 class Thumbnails;
+class QFrame;
+class QPushButton;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -111,6 +113,11 @@ private:
     int m_tab = -1;
     bool m_switching = false;
     QAction *m_thumbs_a = nullptr;
+    QFrame *m_updateBanner = nullptr;
+    QLabel *m_updateText = nullptr;
+    QPushButton *m_updateNow = nullptr, *m_updateNotes = nullptr;
+    bool m_updateDismissed = false;
+    void updateBanner();
     Thumbnails *m_thumbs = nullptr;
     void updateThumbnailMode();
     QAction *m_newTab_a = nullptr, *m_closeTab_a = nullptr, *m_nextTab_a = nullptr, *m_prevTab_a = nullptr;

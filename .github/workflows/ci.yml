@@ -29,9 +29,13 @@ jobs:
       - name: Core tests
         run: ctest --test-dir build --output-on-failure
       - name: Run it and take pictures
+        shell: bash
         run: |
           useradd -m tester
           python3 tests/demo_folder.py /home/tester/Demo
+          # a network share opened through GVFS, for the sidebar's Network section
+          uid=$(id -u tester)
+          install -d -o tester -m 700 "/run/user/$uid" "/run/user/$uid/gvfs" "/run/user/$uid/gvfs/smb-share:server=nas,share=media"
           # two pinned folders, for the sidebar's Pinned section
           install -d -o tester /home/tester/.config/RBIndustries
           printf '[General]\npinned=/home/tester/Demo/Projects, /home/tester/Demo/VRChat\n' > /home/tester/.config/RBIndustries/RB-Files.conf
@@ -43,6 +47,21 @@ jobs:
           runuser -u tester -- env HOME=/home/tester QT_QPA_PLATFORM=offscreen ./build/rb-files --theme rose --size 1100x660 --details \
             --select "Harborlight notes (changed).rbicrate" --screenshot /tmp/rb-files-tampered.png --screenshot-after 3000 /home/tester/Demo
           SCREENSHOT_FULL=1 python3 tests/check_screenshot.py /tmp/rb-files-rose.png /tmp/rb-files-dawn.png /tmp/rb-files-tampered.png
+          # updates: a newer release, the same one, and a broken feed (this build can't install itself, so it says where)
+          mkdir -p /tmp/feed
+          printf '{"tag_name":"v9.9.9","html_url":"https://example.invalid/r","body":"x","assets":[]}' > /tmp/feed/new.json
+          printf '{"tag_name":"v0.1","html_url":"https://example.invalid/r","assets":[]}' > /tmp/feed/same.json
+          printf 'not json' > /tmp/feed/bad.json
+          upd() { runuser -u tester -- env HOME=/home/tester QT_QPA_PLATFORM=offscreen ./build/rb-files --check-updates --update-feed "file://$1"; }
+          set +e
+          upd /tmp/feed/new.json | tee /tmp/upd1.txt; c1=${PIPESTATUS[0]}
+          upd /tmp/feed/same.json | tee /tmp/upd2.txt; c2=${PIPESTATUS[0]}
+          upd /tmp/feed/bad.json | tee /tmp/upd3.txt; c3=${PIPESTATUS[0]}
+          set -e
+          [ "$c1" = 10 ] && grep -q "available: 9.9.9" /tmp/upd1.txt
+          [ "$c2" = 0 ] && grep -q "up to date" /tmp/upd2.txt
+          [ "$c3" = 1 ] && grep -q "failed" /tmp/upd3.txt
+          echo "ok   update checks: newer, the same, and a broken feed"
           # the picture got a thumbnail, shared with other apps the freedesktop way
           python3 tests/check_thumbnails.py /home/tester/.cache/thumbnails/normal /home/tester/Demo/sunset.png
       - uses: actions/upload-artifact@v4
@@ -107,6 +126,37 @@ jobs:
           Start-Process "$app\rb-files.exe" -ArgumentList '--theme','rose','--size','1100x660','--screenshot',"$PWD\rb-files-installed.png",'--screenshot-after','4000',"$env:RUNNER_TEMP\Demo" -Wait
           if (-not (Test-Path rb-files-installed.png)) { throw "the installed RB-Files didn't start" }
           Write-Host "ok   installed in $app, with a Start menu shortcut and the Explorer menu item"
+
+          # Updating itself: a "0.2.0" release (the same program, packed as a newer setup) in a local feed.
+          $rel = "$env:RUNNER_TEMP\release"
+          New-Item -ItemType Directory -Force -Path $rel | Out-Null
+          & $iscc /Qp /DAppVersion="0.2.0" /DSourceDir="$PWD\$dir" /DOutputDir="$rel" packaging\windows\rb-files.iss
+          if ($LASTEXITCODE) { throw "Inno Setup failed (0.2.0)" }
+          $setup2 = "rb-files-0.2.0-windows-x64-setup.exe"
+          $hash = (Get-FileHash "$rel\$setup2" -Algorithm SHA256).Hash.ToLower()
+          $base = "file:///" + ($rel -replace '\\', '/')
+          function Feed($sums) {
+            Set-Content -NoNewline -Path "$rel\SHA256SUMS" -Value "$sums  $setup2`n"
+            $json = @{ tag_name = "v0.2.0"; html_url = "https://github.com/Edx-X11/RB-Files/releases"; body = "test";
+                       assets = @(@{ name = $setup2; browser_download_url = "$base/$setup2" }, @{ name = "SHA256SUMS"; browser_download_url = "$base/SHA256SUMS" }) }
+            $json | ConvertTo-Json -Depth 4 | Set-Content -Path "$rel\release.json"
+          }
+          $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{07E10CF6-0244-45EE-B3F8-16D32626E17F}_is1"
+          $before = (Get-ItemProperty $key).DisplayVersion
+          # a tampered checksum: nothing is installed
+          Feed ("0" * 64)
+          $p = Start-Process "$app\rb-files.exe" -ArgumentList '--update-feed',"$base/release.json",'--check-updates','--install-update' -PassThru -Wait
+          if ($p.ExitCode -ne 1) { throw "a wrong checksum should stop the update (exit $($p.ExitCode))" }
+          if ((Get-ItemProperty $key).DisplayVersion -ne $before) { throw "a download with a wrong checksum was installed" }
+          Write-Host "ok   a download that doesn't match SHA256SUMS isn't installed"
+          # the real checksum: RB-Files downloads it, checks it, runs the setup silently and quits
+          Feed $hash
+          $p = Start-Process "$app\rb-files.exe" -ArgumentList '--update-feed',"$base/release.json",'--check-updates','--install-update' -PassThru -Wait
+          for ($i = 0; $i -lt 90 -and (Get-ItemProperty $key).DisplayVersion -ne "0.2.0"; $i++) { Start-Sleep -Seconds 2 }
+          $after = (Get-ItemProperty $key).DisplayVersion
+          if ($after -ne "0.2.0") { throw "RB-Files didn't update itself (still $after)" }
+          if (-not (Test-Path "$app\rb-files.exe")) { throw "the update left no rb-files.exe" }
+          Write-Host "ok   RB-Files updated itself from $before to $after, in place"
           Start-Process "$app\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
           Start-Sleep -Seconds 3
           if (Test-Path "$app\rb-files.exe") { throw "the uninstaller left rb-files.exe behind" }
