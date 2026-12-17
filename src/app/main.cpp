@@ -1,4 +1,4 @@
-// RB-Files: a file manager for Linux, Windows and RBI OS, in E_DX Rose. (MIT)
+// RB-Files: a file manager for Linux, Windows, macOS and RBI OS, in E_DX Rose. (MIT)
 #include "mainwindow.h"
 
 #include <QApplication>
@@ -11,6 +11,7 @@
 #include <QTimer>
 #include <QUrl>
 #include <QAction>
+#include <QFileOpenEvent>
 
 #include <cstdio>
 
@@ -27,6 +28,8 @@ int main(int argc, char **argv)
     QApplication::setApplicationVersion(QStringLiteral(RBFILES_VERSION));
     QApplication::setDesktopFileName(QStringLiteral("rb-files"));
     QApplication::setStyle(QStyleFactory::create(QStringLiteral("Fusion")));
+#ifndef Q_OS_MACOS
+    // on a Mac the Dock uses the app bundle's icon, which has the Mac's own margins
     {
         QIcon icon;
         QSvgRenderer svg(QStringLiteral(":/rb-files.svg"));
@@ -40,9 +43,10 @@ int main(int argc, char **argv)
         }
         QApplication::setWindowIcon(icon);
     }
+#endif
 
     QCommandLineParser parser;
-    parser.setApplicationDescription(QStringLiteral("RB-Files: a file manager for Linux, Windows and RBI OS, in E_DX Rose."));
+    parser.setApplicationDescription(QStringLiteral("RB-Files: a file manager for Linux, Windows, macOS and RBI OS, in E_DX Rose."));
     parser.addHelpOption();
     parser.addVersionOption();
     QCommandLineOption themeOpt(QStringLiteral("theme"), QStringLiteral("rose, dawn or auto."), QStringLiteral("theme"));
@@ -79,6 +83,26 @@ int main(int argc, char **argv)
     }, Qt::QueuedConnection);
     if (parser.isSet(selectOpt)) window.selectName(parser.value(selectOpt));
     window.show();
+
+    // macOS: a folder dropped on RB-Files in the Dock (or opened with it from the Finder) opens in a new tab
+    struct OpenFiles : QObject {
+        rbfiles::MainWindow *window;
+        explicit OpenFiles(rbfiles::MainWindow *w) : window(w) {}
+        bool eventFilter(QObject *o, QEvent *e) override
+        {
+            if (e->type() != QEvent::FileOpen) return QObject::eventFilter(o, e);
+            QString p = static_cast<QFileOpenEvent *>(e)->file();
+            if (p.isEmpty()) p = static_cast<QFileOpenEvent *>(e)->url().toLocalFile();
+            if (!p.isEmpty()) {
+                const QFileInfo fi(p);
+                window->newTab(fi.isDir() ? fi.absoluteFilePath() : fi.absolutePath());
+                window->raise();
+                window->activateWindow();
+            }
+            return true;
+        }
+    } openFiles(&window);
+    app.installEventFilter(&openFiles);
 
     if (parser.isSet(shotOpt)) {
         const QString file = parser.value(shotOpt);

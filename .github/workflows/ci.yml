@@ -80,3 +80,46 @@ jobs:
         with:
           name: windows-screenshot
           path: rb-files-windows.png
+
+  macos:
+    name: macOS (Apple clang, Qt 6, Intel and Apple silicon)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.*'
+          cache: true
+      - name: Build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 -DRBFILES_VERSION="$(cat VERSION)-ci"
+          cmake --build build -j3
+      - name: Core tests
+        run: ctest --test-dir build --output-on-failure
+      - name: The app bundle is right
+        run: |
+          app=build/RB-Files.app
+          test -x "$app/Contents/MacOS/RB-Files"
+          test -f "$app/Contents/Resources/rb-files.icns"
+          plutil -lint "$app/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Contents/Info.plist"
+          lipo -archs "$app/Contents/MacOS/RB-Files" | tee /tmp/archs
+          grep -q arm64 /tmp/archs && grep -q x86_64 /tmp/archs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run it and take a picture
+        run: |
+          python -m pip install --quiet pillow
+          python tests/demo_folder.py "$RUNNER_TEMP/Demo"
+          macdeployqt build/RB-Files.app
+          codesign --force --deep --sign - build/RB-Files.app
+          build/RB-Files.app/Contents/MacOS/RB-Files --theme rose --size 1100x660 --select "Harborlight notes.rbicrate" \
+            --screenshot "$PWD/rb-files-macos.png" --screenshot-after 4000 "$RUNNER_TEMP/Demo"
+          SCREENSHOT_FULL=1 python tests/check_screenshot.py rb-files-macos.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos-screenshot
+          path: rb-files-macos.png

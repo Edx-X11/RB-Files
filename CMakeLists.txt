@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 project(RBFiles VERSION 0.1.0 LANGUAGES CXX)
 
-# RB-Files: a file manager for Linux, Windows and RBI OS, in E_DX Rose.
+# RB-Files: a file manager for Linux, Windows, macOS and RBI OS, in E_DX Rose.
 # https://github.com/Edx-X11/RB-Files (MIT)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -49,7 +49,22 @@ if(RBFILES_BUILD_APP)
   if(WIN32)
     list(APPEND APP_SOURCES data/rb-files.rc)
   endif()
-  add_executable(rb-files WIN32 ${APP_SOURCES})
+  if(APPLE)
+    # an app bundle, RB-Files.app, with its icon in Resources
+    set_source_files_properties(data/rb-files.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+    list(APPEND APP_SOURCES data/rb-files.icns)
+  endif()
+  add_executable(rb-files WIN32 MACOSX_BUNDLE ${APP_SOURCES})
+  if(APPLE)
+    set_target_properties(rb-files PROPERTIES
+      OUTPUT_NAME "RB-Files"
+      MACOSX_BUNDLE_INFO_PLIST ${CMAKE_CURRENT_SOURCE_DIR}/packaging/macos/Info.plist.in
+      MACOSX_BUNDLE_BUNDLE_NAME "RB-Files"
+      MACOSX_BUNDLE_GUI_IDENTIFIER "xyz.etworks.rbfiles"
+      MACOSX_BUNDLE_ICON_FILE "rb-files.icns"
+      MACOSX_BUNDLE_BUNDLE_VERSION "${RBFILES_VERSION}"
+      MACOSX_BUNDLE_SHORT_VERSION_STRING "${RBFILES_VERSION}")
+  endif()
   target_link_libraries(rb-files PRIVATE rbfiles_core Qt6::Widgets Qt6::Svg)
   target_compile_definitions(rb-files PRIVATE RBFILES_VERSION="${RBFILES_VERSION}")
   if(MSVC)
@@ -67,7 +82,7 @@ if(RBFILES_BUILD_APP)
   qt_add_resources(rb-files "app" PREFIX "/" BASE data FILES data/rb-files.svg)
 
   include(GNUInstallDirs)
-  install(TARGETS rb-files RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+  install(TARGETS rb-files RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} BUNDLE DESTINATION .)
   if(UNIX AND NOT APPLE)
     install(FILES data/rb-files.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
     install(FILES data/rb-files.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
