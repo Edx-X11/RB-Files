@@ -46,3 +46,17 @@ they're checked; see [[Crates]].
 
 Ctrl+H shows and hides files whose names start with a dot (and Windows' hidden files). RB-Files
 remembers your choice.
+
+## Thumbnails
+
+In the icon view, pictures (PNG, JPEG, GIF, WebP, BMP, SVG, TIFF and others, up to 64 MB) show a
+small copy of themselves instead of an icon. They're made two at a time in the background, so a
+folder of photos opens straight away and fills in as they're ready. Photos from a phone stand the
+right way up.
+
+On Linux the thumbnails go in `~/.cache/thumbnails/normal`, the shared cache from the freedesktop
+spec, so RB-Files uses the ones Dolphin or GNOME Files already made, and they use RB-Files'. On
+Windows and macOS RB-Files keeps the same kind of cache in its own cache folder. A thumbnail
+remembers when its picture last changed, so an edited picture gets a new one.
+
+Turn them off in the menu: **Show picture thumbnails**.

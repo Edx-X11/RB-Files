@@ -14,6 +14,8 @@
 - macOS: a universal app (Apple silicon and Intel) in a .dmg, the Finder's keys, drives in /Volumes,
   folders dropped on the Dock icon, Terminal for "Open a terminal here"
 - a Windows installer: per user or for everyone, Start menu, "Open in RB-Files" in Explorer
+- picture thumbnails in the icon view, in the background, through the freedesktop thumbnail cache
+- pinned folders in the sidebar
 
 ## Next
 
@@ -21,7 +23,5 @@
   code-signing certificate
 - a split view (two folders side by side)
 - look inside zips and crates as folders (extracting them is done)
-- thumbnails in the icon view
-- bookmarks in the sidebar
 - asking what to do when a pasted file has the same name (replace, keep both, skip)
 - restoring from the bin

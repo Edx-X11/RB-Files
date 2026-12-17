@@ -3,10 +3,13 @@
 #include "iconprovider.h"
 
 #include <QDir>
+#include <QFileInfo>
 #include <QHeaderView>
 #include <QStandardPaths>
 #include <QStorageInfo>
 #include <QEvent>
+#include <QMenu>
+#include <QSettings>
 
 namespace rbfiles {
 
@@ -39,6 +42,20 @@ Sidebar::Sidebar(QWidget *parent) : QTreeWidget(parent)
     connect(this, &QTreeWidget::itemClicked, this, [this](QTreeWidgetItem *item) {
         const QString path = item->data(0, PathRole).toString();
         if (!path.isEmpty()) emit placeChosen(path);
+    });
+    setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(this, &QWidget::customContextMenuRequested, this, [this](const QPoint &pos) {
+        QTreeWidgetItem *item = itemAt(pos);
+        const QString path = item ? item->data(0, PathRole).toString() : QString();
+        if (path.isEmpty()) return;
+        QMenu menu(this);
+        menu.addAction(tr("Open"), this, [this, path] { emit placeChosen(path); });
+        menu.addAction(tr("Open in a new tab"), this, [this, path] { emit openInNewTab(path); });
+        if (isPinned(path)) {
+            menu.addSeparator();
+            menu.addAction(tr("Unpin from the sidebar"), this, [this, path] { setPinned(path, false); });
+        }
+        menu.exec(viewport()->mapToGlobal(pos));
     });
     refresh();
 }
@@ -91,6 +108,18 @@ void Sidebar::refresh()
         addPlace(places, tr("Bin"), trash, full ? QStringLiteral("user-trash-full") : QStringLiteral("user-trash"));
     }
 
+    const QStringList pins = pinned();
+    if (!pins.isEmpty()) {
+        auto *pinnedSection = section(tr("Pinned"));
+        for (const QString &p : pins) {
+            if (!QFileInfo(p).isDir()) continue;   // unplugged or gone: it comes back when the folder does
+            QString label = QFileInfo(p).fileName();
+            if (label.isEmpty()) label = QDir::toNativeSeparators(p);
+            addPlace(pinnedSection, label, p, IconProvider::folderIconName(p));
+        }
+        if (pinnedSection->childCount() == 0) delete pinnedSection;
+    }
+
     auto *drives = section(tr("Drives"));
     for (const QStorageInfo &v : QStorageInfo::mountedVolumes()) {
         if (!v.isValid() || !v.isReady()) continue;
@@ -120,6 +149,32 @@ void Sidebar::refresh()
     }
     if (drives->childCount() == 0) delete drives;
     expandAll();
+}
+
+static QSettings &pinStore()
+{
+    static QSettings s(QStringLiteral("RBIndustries"), QStringLiteral("RB-Files"));
+    return s;
+}
+
+QStringList Sidebar::pinned() const
+{
+    return pinStore().value(QStringLiteral("pinned")).toStringList();
+}
+
+bool Sidebar::isPinned(const QString &path) const
+{
+    return pinned().contains(QDir::cleanPath(path));
+}
+
+void Sidebar::setPinned(const QString &path, bool pin)
+{
+    QStringList list = pinned();
+    const QString clean = QDir::cleanPath(path);
+    list.removeAll(clean);
+    if (pin) list.append(clean);
+    pinStore().setValue(QStringLiteral("pinned"), list);
+    refresh();
 }
 
 void Sidebar::recolourSections()

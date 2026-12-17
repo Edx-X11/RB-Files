@@ -1,5 +1,6 @@
 // RB-Files: the window. (MIT)
 #include "mainwindow.h"
+#include "thumbnails.h"
 #include "fileops.h"
 #include "files.h"
 #include "infopanel.h"
@@ -17,6 +18,9 @@
 #include <QDragEnterEvent>
 #include <QDropEvent>
 #include <QFileSystemModel>
+#include <QPen>
+#include <QPainter>
+#include <QPainterPath>
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -55,8 +59,41 @@ static QString findRbTerm();
 class FileModel : public QFileSystemModel {
 public:
     using QFileSystemModel::QFileSystemModel;
+    Thumbnails *thumbnails = nullptr;
+    bool showThumbnails = false;   // in the icon view, when they're switched on
+
+    void forgetThumbnails()
+    {
+        m_thumbIcons.clear();
+        if (thumbnails) thumbnails->forgetPending();
+    }
+    void thumbnailReady(const QString &path)
+    {
+        const QModelIndex i = index(path);
+        if (i.isValid()) emit dataChanged(i, i, {Qt::DecorationRole});
+    }
+    void refreshIcons()
+    {
+        const QModelIndex root = index(rootPath());
+        const int rows = rowCount(root);
+        if (rows > 0) emit dataChanged(index(0, 0, root), index(rows - 1, 0, root), {Qt::DecorationRole});
+    }
+
     QVariant data(const QModelIndex &index, int role) const override
     {
+        if (role == Qt::DecorationRole && index.column() == 0 && showThumbnails && thumbnails && !isDir(index)) {
+            const QFileInfo fi = fileInfo(index);
+            const QString key = fi.absoluteFilePath() + QLatin1Char('|') + QString::number(fi.lastModified().toMSecsSinceEpoch());
+            auto it = m_thumbIcons.constFind(key);
+            if (it != m_thumbIcons.constEnd()) return *it;
+            const QImage img = thumbnails->get(fi.absoluteFilePath(), fi.lastModified(), fi.size());
+            if (!img.isNull()) {
+                const QIcon icon = framed(img);
+                if (m_thumbIcons.size() > 2000) m_thumbIcons.clear();
+                m_thumbIcons.insert(key, icon);
+                return icon;
+            }
+        }
         if (role == Qt::DisplayRole && index.column() == 1) {
             if (isDir(index)) return QString();
             return QString::fromStdString(humanSize(quint64(size(index))));
@@ -82,6 +119,29 @@ public:
         }
         return QFileSystemModel::setData(index, value, role);
     }
+
+private:
+    // the picture centred in a square, with a hairline round it so a white picture still has an edge
+    static QIcon framed(const QImage &img)
+    {
+        const int n = Thumbnails::Size;
+        QPixmap pm(n, n);
+        pm.fill(Qt::transparent);
+        QPainter p(&pm);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setRenderHint(QPainter::SmoothPixmapTransform);
+        const QRect r((n - img.width()) / 2, (n - img.height()) / 2, img.width(), img.height());
+        QPainterPath clip;
+        clip.addRoundedRect(QRectF(r).adjusted(0.5, 0.5, -0.5, -0.5), 6, 6);
+        p.setClipPath(clip);
+        p.drawImage(r, img);
+        p.setClipping(false);
+        p.setPen(QPen(QColor(0, 0, 0, 70), 2));
+        p.drawPath(clip);
+        p.end();
+        return QIcon(pm);
+    }
+    mutable QHash<QString, QIcon> m_thumbIcons;
 };
 
 MainWindow::MainWindow(const QString &theme, QWidget *parent)
@@ -94,6 +154,9 @@ MainWindow::MainWindow(const QString &theme, QWidget *parent)
 
     m_model = new FileModel(this);
     m_model->setIconProvider(&m_icons);
+    m_thumbs = new Thumbnails(this);
+    static_cast<FileModel *>(m_model)->thumbnails = m_thumbs;
+    connect(m_thumbs, &Thumbnails::ready, this, [this](const QString &path) { static_cast<FileModel *>(m_model)->thumbnailReady(path); });
     m_model->setReadOnly(false);   // renaming in place
     m_model->setNameFilterDisables(false);
     m_model->setFilter(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::AllDirs);
@@ -111,6 +174,7 @@ MainWindow::MainWindow(const QString &theme, QWidget *parent)
     if (m_hidden_a->isChecked()) m_model->setFilter(m_model->filter() | QDir::Hidden);
     m_info_a->setChecked(m_settings.value(QStringLiteral("infoPanel"), true).toBool());
     m_info->setVisible(m_info_a->isChecked());
+    m_thumbs_a->setChecked(m_settings.value(QStringLiteral("thumbnails"), true).toBool());
     setViewMode(m_settings.value(QStringLiteral("details"), false).toBool());
     if (!restoreGeometry(m_settings.value(QStringLiteral("geometry")).toByteArray())) resize(1100, 680);
 }
@@ -149,6 +213,11 @@ void MainWindow::buildActions()
         updateStatus();
     });
     m_hidden_a->setCheckable(true);
+    m_thumbs_a = make(tr("Show picture thumbnails"), QKeySequence(), [this] {
+        m_settings.setValue(QStringLiteral("thumbnails"), m_thumbs_a->isChecked());
+        updateThumbnailMode();
+    });
+    m_thumbs_a->setCheckable(true);
     m_icons_a = make(tr("Icons"), QKeySequence(Qt::CTRL | Qt::Key_1), [this] { setViewMode(false); });
     m_details_a = make(tr("Details"), QKeySequence(Qt::CTRL | Qt::Key_2), [this] { setViewMode(true); });
     m_icons_a->setCheckable(true);
@@ -245,6 +314,7 @@ void MainWindow::buildLayout()
     menu->addAction(m_newFile_a);
     menu->addSeparator();
     menu->addAction(m_hidden_a);
+    menu->addAction(m_thumbs_a);
     menu->addAction(m_refresh_a);
     menu->addAction(m_copyPath_a);
     menu->addSeparator();
@@ -276,6 +346,7 @@ void MainWindow::buildLayout()
 
     m_sidebar = new Sidebar(this);
     connect(m_sidebar, &Sidebar::placeChosen, this, [this](const QString &p) { navigate(p); });
+    connect(m_sidebar, &Sidebar::openInNewTab, this, [this](const QString &p) { newTab(p); });
 
     m_iconView = new QListView(this);
     m_iconView->setViewMode(QListView::IconMode);
@@ -413,7 +484,17 @@ void MainWindow::setViewMode(bool details)
     m_icons_a->setChecked(!details);
     m_details_a->setChecked(details);
     m_settings.setValue(QStringLiteral("details"), details);
+    updateThumbnailMode();
     selectionChanged();
+}
+
+void MainWindow::updateThumbnailMode()
+{
+    auto *fm = static_cast<FileModel *>(m_model);
+    const bool on = m_views->currentIndex() == 0 && m_thumbs_a && m_thumbs_a->isChecked();
+    if (fm->showThumbnails == on) return;
+    fm->showThumbnails = on;
+    fm->refreshIcons();
 }
 
 QAbstractItemView *MainWindow::view() const
@@ -442,6 +523,7 @@ void MainWindow::navigate(const QString &target, bool remember)
         m_back << m_path;
         m_forward.clear();
     }
+    if (m_path != path) static_cast<FileModel *>(m_model)->forgetThumbnails();
     m_path = path;
     m_search->blockSignals(true);
     m_search->clear();
@@ -569,7 +651,12 @@ void MainWindow::contextMenu(const QPoint &pos)
             const QFileInfo f = sel.first();
             const QString lower = f.fileName().toLower();
             if (f.isDir()) {
-                menu.addAction(tr("Open RB-Term here"), this, [this, f] { openTerminal(f.absoluteFilePath()); });
+                menu.addAction(m_terminal_a->text(), this, [this, f] { openTerminal(f.absoluteFilePath()); });
+                const bool pinned = m_sidebar->isPinned(f.absoluteFilePath());
+                menu.addAction(pinned ? tr("Unpin from the sidebar") : tr("Pin to the sidebar"), this, [this, f, pinned] {
+                    m_sidebar->setPinned(f.absoluteFilePath(), !pinned);
+                    m_sidebar->showPath(m_path);
+                });
                 menu.addAction(tr("Open in a new tab"), this, [this, f] { newTab(f.absoluteFilePath()); });
                 menu.addAction(tr("Open in a new window"), this, [this, f] {
                     auto *w = new MainWindow(m_themeSetting);

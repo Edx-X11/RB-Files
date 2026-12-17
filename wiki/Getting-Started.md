@@ -37,8 +37,9 @@ or build it from the release's `PKGBUILD` with `makepkg -si`.
 
 ## Find your way round
 
-- **Left:** places (Home, Desktop, Documents, Downloads, Pictures, Music, Videos, the bin) and
-  drives. Click one to go there.
+- **Left:** places (Home, Desktop, Documents, Downloads, Pictures, Music, Videos, the bin), your
+  pinned folders and drives. Click one to go there; right-click for **Open in a new tab** or
+  **Unpin**. To pin a folder, right-click it and choose **Pin to the sidebar**.
 - **Top:** back, forward and up; the path bar, where each part is a button (click the empty end, or
   press Ctrl+L, to type a location; `~` means your home folder); Find, which narrows the folder to
   names containing what you type; icons or details; Open RB-Term here; the info panel; and the

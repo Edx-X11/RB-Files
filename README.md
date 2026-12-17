@@ -38,9 +38,9 @@ Every release lists a `SHA256SUMS` file to check downloads with. Windows and mac
 
 ## What it does
 
-- **Places, drives and the bin** on the left; a path bar of clickable folders you can also type in (Ctrl+L).
+- **Places, pinned folders, drives and the bin** on the left (right-click any folder: **Pin to the sidebar**); a path bar of clickable folders you can also type in (Ctrl+L).
 - **Tabs** (Ctrl+T, or middle-click a folder), reopened next time.
-- **Icons or details** (Ctrl+1, Ctrl+2), find-as-you-type (Ctrl+F), hidden files (Ctrl+H), and an info panel with sizes, dates, and previews of pictures and text (F11).
+- **Icons or details** (Ctrl+1, Ctrl+2), with thumbnails of pictures in the icon view (made in the background and shared with other apps through the freedesktop thumbnail cache), find-as-you-type (Ctrl+F), hidden files (Ctrl+H), and an info panel with sizes, dates, and previews of pictures and text (F11).
 - **Crates, checked.** Select a `.rbicrate` and RB-Files reads it the way the [.rbicrate spec](https://github.com/Edx-X11/rbicrate/blob/main/spec/SPEC.md) says a reader must: every file's SHA-256 and size, files missing or slipped in, unsafe paths. It shows the crate's name, kind, author and tags, and either **Verified** or exactly what changed.
 - **Unpack and extract**: **Unpack here** for crates (checked first; a changed crate only if you say so) and **Extract here** for zips. Nothing is overwritten, and no path can climb out of the folder.
 - **Copy, cut, paste and drag** files and folders, with progress. Copies never overwrite: you get `notes (copy).txt`. Delete moves to the bin; Shift+Delete deletes for good, after asking.
