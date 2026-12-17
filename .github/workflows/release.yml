@@ -84,7 +84,7 @@ jobs:
           $dir = "rb-files-$v-windows-x64"
           New-Item -ItemType Directory -Force -Path "dist/$dir" | Out-Null
           Copy-Item build/rb-files.exe "dist/$dir/"
-          windeployqt --no-translations --release "dist/$dir/rb-files.exe"
+          windeployqt --no-translations --no-opengl-sw --release "dist/$dir/rb-files.exe"
           Copy-Item README.md, LICENSE "dist/$dir/"
           New-Item -ItemType Directory -Force -Path out | Out-Null
           Compress-Archive -Path "dist/$dir" -DestinationPath "out/$dir.zip"

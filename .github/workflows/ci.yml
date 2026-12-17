@@ -83,7 +83,7 @@ jobs:
           $dir = "dist\rb-files"
           New-Item -ItemType Directory -Force -Path $dir | Out-Null
           Copy-Item build\rb-files.exe $dir
-          windeployqt --no-translations --release "$dir\rb-files.exe"
+          windeployqt --no-translations --no-opengl-sw --release "$dir\rb-files.exe"
           Copy-Item README.md, LICENSE $dir
           & $iscc /Qp /DAppVersion="$(Get-Content VERSION).0" /DSourceDir="$PWD\$dir" /DOutputDir="$PWD\out" packaging\windows\rb-files.iss
           if ($LASTEXITCODE) { throw "Inno Setup failed" }
