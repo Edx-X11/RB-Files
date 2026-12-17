@@ -6,6 +6,7 @@
 #include <QHeaderView>
 #include <QStandardPaths>
 #include <QStorageInfo>
+#include <QEvent>
 
 namespace rbfiles {
 
@@ -51,7 +52,7 @@ QTreeWidgetItem *Sidebar::section(const QString &title)
     f.setBold(true);
     f.setLetterSpacing(QFont::PercentageSpacing, 110);
     s->setFont(0, f);
-    s->setForeground(0, palette().color(QPalette::Disabled, QPalette::Text));
+    s->setForeground(0, palette().color(QPalette::PlaceholderText));
     s->setExpanded(true);
     return s;
 }
@@ -119,6 +120,17 @@ void Sidebar::refresh()
     }
     if (drives->childCount() == 0) delete drives;
     expandAll();
+}
+
+void Sidebar::recolourSections()
+{
+    for (int i = 0; i < topLevelItemCount(); ++i) topLevelItem(i)->setForeground(0, palette().color(QPalette::PlaceholderText));
+}
+
+void Sidebar::changeEvent(QEvent *event)
+{
+    QTreeWidget::changeEvent(event);
+    if (event->type() == QEvent::PaletteChange) recolourSections();
 }
 
 void Sidebar::showPath(const QString &path)
