@@ -75,11 +75,46 @@ jobs:
           $p = Start-Process -FilePath build/rb-files.exe -ArgumentList '--theme','rose','--size','1100x660','--select','"Harborlight notes.rbicrate"','--screenshot','rb-files-windows.png','--screenshot-after','4000',"$env:RUNNER_TEMP\Demo" -PassThru -Wait
           if (-not (Test-Path rb-files-windows.png)) { throw "no screenshot" }
           $env:SCREENSHOT_FULL="1"; python tests/check_screenshot.py rb-files-windows.png
+      - name: Installer (build it, install it silently, run it, uninstall it)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          $dir = "dist\rb-files"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          Copy-Item build\rb-files.exe $dir
+          windeployqt --no-translations --release "$dir\rb-files.exe"
+          Copy-Item README.md, LICENSE $dir
+          & $iscc /Qp /DAppVersion="$(Get-Content VERSION).0" /DSourceDir="$PWD\$dir" /DOutputDir="$PWD\out" packaging\windows\rb-files.iss
+          if ($LASTEXITCODE) { throw "Inno Setup failed" }
+          $setup = (Get-ChildItem out\*-setup.exe).FullName
+          Write-Host "built $setup ($([math]::Round((Get-Item $setup).Length / 1MB, 1)) MB)"
+          Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/CURRENTUSER','/NORESTART','/TASKS=contextmenu',"/LOG=$PWD\install.log" -Wait
+          $app = "$env:LOCALAPPDATA\Programs\RB-Files"
+          if (-not (Test-Path "$app\rb-files.exe")) { Get-Content install.log | Select-Object -Last 30; throw "not installed" }
+          if (-not (Test-Path "$app\Qt6Core.dll")) { throw "Qt wasn't installed with it" }
+          $menu = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter "RB-Files.lnk"
+          if (-not $menu) { throw "no Start menu shortcut" }
+          $cmd = (Get-ItemProperty "HKCU:\Software\Classes\Directory\shell\RBFiles\command").'(default)'
+          Write-Host "Explorer runs: $cmd"
+          if ($cmd -notlike '*rb-files.exe*%1*') { throw "the Explorer menu item is wrong" }
+          # the installed copy runs on its own (its Qt, its icons), and takes a picture
+          Start-Process "$app\rb-files.exe" -ArgumentList '--theme','rose','--size','1100x660','--screenshot',"$PWD\rb-files-installed.png",'--screenshot-after','4000',"$env:RUNNER_TEMP\Demo" -Wait
+          if (-not (Test-Path rb-files-installed.png)) { throw "the installed RB-Files didn't start" }
+          Write-Host "ok   installed in $app, with a Start menu shortcut and the Explorer menu item"
+          Start-Process "$app\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          Start-Sleep -Seconds 3
+          if (Test-Path "$app\rb-files.exe") { throw "the uninstaller left rb-files.exe behind" }
+          if (Test-Path "HKCU:\Software\Classes\Directory\shell\RBFiles") { throw "the uninstaller left the Explorer menu item" }
+          Write-Host "ok   uninstalled cleanly"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: windows-screenshot
-          path: rb-files-windows.png
+          path: |
+            rb-files-windows.png
+            rb-files-installed.png
+            out/*-setup.exe
 
   macos:
     name: macOS (Apple clang, Qt 6, Intel and Apple silicon)

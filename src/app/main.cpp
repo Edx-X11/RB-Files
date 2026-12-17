@@ -72,7 +72,7 @@ int main(int argc, char **argv)
         for (int i = 0; i < rest.size(); ++i) {
             QString p = rest[i];
             if (p.startsWith(QLatin1String("file://"))) p = QUrl(p).toLocalFile();
-            p = QFileInfo(p).absoluteFilePath();
+            p = QDir::cleanPath(QFileInfo(p).absoluteFilePath());   // Explorer passes "C:\." for a drive
             if (i == 0) window.navigate(p);
             else window.newTab(p);
         }

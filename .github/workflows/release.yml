@@ -88,6 +88,10 @@ jobs:
           Copy-Item README.md, LICENSE "dist/$dir/"
           New-Item -ItemType Directory -Force -Path out | Out-Null
           Compress-Archive -Path "dist/$dir" -DestinationPath "out/$dir.zip"
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc /Qp /DAppVersion="$v" /DSourceDir="$PWD\dist\$dir" /DOutputDir="$PWD\out" packaging\windows\rb-files.iss
+          if ($LASTEXITCODE) { throw "Inno Setup failed" }
       - uses: actions/upload-artifact@v4
         with:
           name: windows
@@ -144,7 +148,9 @@ jobs:
           cat > /tmp/notes.md <<NOTES
           RB-Files $v, built from ${GITHUB_SHA::7}.
 
-          - **Windows 10 and 11:** unzip \`rb-files-$v-windows-x64.zip\` and run \`rb-files.exe\`.
+          - **Windows 10 and 11:** run \`rb-files-$v-windows-x64-setup.exe\`. It installs for you alone (no admin needed) or
+            for everyone, adds RB-Files to the Start menu and, if you like, "Open in RB-Files" to Explorer's right-click menu.
+            Or unzip \`rb-files-$v-windows-x64.zip\` and run \`rb-files.exe\` without installing.
           - **macOS 12 or newer (Apple silicon and Intel):** open \`rb-files-$v-macos.dmg\` and drag RB-Files to Applications.
             It isn't notarised by Apple yet, so the first time, open it, then allow it in System Settings → Privacy & Security
             → Open Anyway.
