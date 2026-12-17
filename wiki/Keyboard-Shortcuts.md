@@ -24,3 +24,18 @@
 | Ctrl+W | close the tab |
 | Ctrl+Tab, Ctrl+Shift+Tab | next and previous tab |
 | middle-click a folder | open it in a new tab |
+
+## On a Mac
+
+Ctrl in the table above is ⌘ (Command) on a Mac, and RB-Files adds the Finder's own keys:
+
+| Keys | What it does |
+|---|---|
+| ⌘↑ | up a folder |
+| ⌘↓ | open what's selected |
+| ⌘⌫ | move to the Bin |
+| ⌥⌘⌫ | delete for good |
+| ⇧⌘. | show or hide hidden files |
+| ⇧⌘G | type a location |
+| ⌘I | the info panel |
+| ⌃Tab, ⇧⌘] and ⇧⌘[ | next and previous tab |

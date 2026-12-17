@@ -2,10 +2,27 @@
 
 ## Install
 
-**Windows 10 and 11:** download `rb-files-<version>-windows-x64.zip` from the
-[latest release](https://github.com/Edx-X11/RB-Files/releases), unzip it anywhere and run
-`rb-files.exe`. Put RB-Term's folder next to it (or RB-Term on your PATH) and **Open RB-Term here**
-uses it; otherwise it opens Windows Terminal or the command prompt.
+**Windows 10 and 11:** download `rb-files-<version>-windows-x64-setup.exe` from the
+[latest release](https://github.com/Edx-X11/RB-Files/releases) and run it. Choose **Only for me**
+(no admin needed) or **For everyone**. It adds RB-Files to the Start menu, and if you tick it,
+**Open in RB-Files** to Explorer's right-click menu for folders and drives (on Windows 11 it's under
+**Show more options**). A new version installs over the old one; uninstall from Settings → Apps.
+Rather not install? `rb-files-<version>-windows-x64.zip` runs from any folder.
+
+With RB-Term installed the same way (or its folder next to RB-Files'), **Open RB-Term here** uses
+it; otherwise it opens Windows Terminal or the command prompt.
+
+**macOS 12 or newer:** download `rb-files-<version>-macos.dmg`, open it and drag RB-Files to
+Applications. It's one app for Apple silicon and Intel Macs. Apple hasn't notarised it yet, so the
+first time you open it macOS stops it: go to System Settings → Privacy & Security and press
+**Open Anyway**. On a Mac:
+
+- The keys are the Finder's: ⌘↑ up a folder, ⌘↓ open, ⌘⌫ move to the Bin, ⌥⌘⌫ delete for good,
+  ⇧⌘. hidden files, ⇧⌘G go to a location, ⌘I the info panel, ⌘1 and ⌘2 icons or details.
+- Drop a folder on RB-Files in the Dock to open it in a new tab.
+- Drives in `/Volumes` show under Drives. The Bin shows if you give RB-Files Full Disk Access
+  (System Settings → Privacy & Security); moving things to the Bin works either way.
+- **Open a terminal here** opens Terminal in the folder (RB-Term doesn't run on macOS yet).
 
 **Arch Linux and CachyOS:** add the [RBI package repository](https://packages.etworks.xyz/), then
 
