@@ -45,7 +45,7 @@ if(RBFILES_BUILD_APP)
   set(CMAKE_AUTOMOC ON)
   set(APP_SOURCES
     src/app/main.cpp src/app/mainwindow.cpp src/app/sidebar.cpp src/app/pathbar.cpp src/app/infopanel.cpp
-    src/app/iconprovider.cpp src/app/fileops.cpp src/app/theme.cpp)
+    src/app/iconprovider.cpp src/app/fileops.cpp src/app/theme.cpp src/app/thumbnails.cpp)
   if(WIN32)
     list(APPEND APP_SOURCES data/rb-files.rc)
   endif()

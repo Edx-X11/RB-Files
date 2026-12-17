@@ -27,6 +27,7 @@ namespace rbfiles {
 class InfoPanel;
 class PathBar;
 class Sidebar;
+class Thumbnails;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -109,6 +110,9 @@ private:
     QList<Tab> m_tabs;
     int m_tab = -1;
     bool m_switching = false;
+    QAction *m_thumbs_a = nullptr;
+    Thumbnails *m_thumbs = nullptr;
+    void updateThumbnailMode();
     QAction *m_newTab_a = nullptr, *m_closeTab_a = nullptr, *m_nextTab_a = nullptr, *m_prevTab_a = nullptr;
 };
 

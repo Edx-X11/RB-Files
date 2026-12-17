@@ -32,6 +32,9 @@ jobs:
         run: |
           useradd -m tester
           python3 tests/demo_folder.py /home/tester/Demo
+          # two pinned folders, for the sidebar's Pinned section
+          install -d -o tester /home/tester/.config/RBIndustries
+          printf '[General]\npinned=/home/tester/Demo/Projects, /home/tester/Demo/VRChat\n' > /home/tester/.config/RBIndustries/RB-Files.conf
           chown -R tester /home/tester build
           for theme in rose dawn; do
             runuser -u tester -- env HOME=/home/tester QT_QPA_PLATFORM=offscreen ./build/rb-files --theme $theme --size 1100x660 \
@@ -40,6 +43,8 @@ jobs:
           runuser -u tester -- env HOME=/home/tester QT_QPA_PLATFORM=offscreen ./build/rb-files --theme rose --size 1100x660 --details \
             --select "Harborlight notes (changed).rbicrate" --screenshot /tmp/rb-files-tampered.png --screenshot-after 3000 /home/tester/Demo
           SCREENSHOT_FULL=1 python3 tests/check_screenshot.py /tmp/rb-files-rose.png /tmp/rb-files-dawn.png /tmp/rb-files-tampered.png
+          # the picture got a thumbnail, shared with other apps the freedesktop way
+          python3 tests/check_thumbnails.py /home/tester/.cache/thumbnails/normal /home/tester/Demo/sunset.png
       - uses: actions/upload-artifact@v4
         if: always()
         with:

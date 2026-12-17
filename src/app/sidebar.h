@@ -12,8 +12,14 @@ public:
     void refresh();                         // drives come and go
     void showPath(const QString &path);     // highlights the place you're in, if it's one
 
+    // Pinned folders, your own places, kept between runs (right-click a folder: Pin to the sidebar)
+    QStringList pinned() const;
+    bool isPinned(const QString &path) const;
+    void setPinned(const QString &path, bool pinned);
+
 signals:
     void placeChosen(const QString &path);
+    void openInNewTab(const QString &path);
 
 protected:
     void changeEvent(QEvent *event) override;   // the section titles take the theme's muted colour
