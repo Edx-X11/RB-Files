@@ -27,7 +27,7 @@ RELEASES = f"https://github.com/{REPO}/releases"
 
 GUIDE = [  # (wiki file, page, nav title, description, group)
     ("Getting-Started.md", "getting-started.html", "Get started",
-     "Install RB-Files on Windows or Linux and find your way round.", "Use it"),
+     "Install RB-Files on Windows, macOS or Linux and find your way round.", "Use it"),
     ("Crates.md", "crates.html", "Crates",
      "How RB-Files checks .rbicrate archives as you select them, and what each problem means.", "Use it"),
     ("Working-With-Files.md", "working-with-files.html", "Working with files",
@@ -36,7 +36,7 @@ GUIDE = [  # (wiki file, page, nav title, description, group)
      "RB-Term here, RBIScript scripts, RBI Crate and EDX Quill.", "Use it"),
     ("Keyboard-Shortcuts.md", "shortcuts.html", "Keyboard shortcuts", "Every RB-Files shortcut.", "Use it"),
     ("Building-and-Testing.md", "building.html", "Building and testing",
-     "Build RB-Files on Linux and Windows, how it fits together, and how CI tests it.", "Project"),
+     "Build RB-Files on Linux, Windows and macOS, how it fits together, and how CI tests it.", "Project"),
     ("FAQ.md", "faq.html", "FAQ", "Answers about crates, icons, zips, settings and macOS.", "Project"),
     ("Roadmap.md", "roadmap.html", "Roadmap", "What RB-Files does now and what comes next.", "Project"),
 ]
@@ -81,9 +81,9 @@ def jsonld(rel: dict | None) -> str:
     data = {
         "@context": "https://schema.org", "@type": "SoftwareApplication", "@id": SITE_URL + "#app",
         "name": "RB-Files", "alternateName": ["RBFiles", "RB Files"],
-        "description": "A file manager for Linux, Windows and RBI OS, in E_DX Rose, that checks .rbicrate archives "
+        "description": "A file manager for Linux, Windows, macOS and RBI OS, in E_DX Rose, that checks .rbicrate archives "
                        "as you select them and opens RB-Term where you are.",
-        "url": SITE_URL, "applicationCategory": "UtilitiesApplication", "operatingSystem": "Linux, Windows",
+        "url": SITE_URL, "applicationCategory": "UtilitiesApplication", "operatingSystem": "Linux, Windows, macOS",
         "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"},
         "license": "https://opensource.org/licenses/MIT", "downloadUrl": RELEASES,
         "author": {"@type": "Person", "@id": "https://maddie.etworks.xyz/#me", "name": "Maddie/Matta",
@@ -100,7 +100,7 @@ def page(title: str, body: str, current: str, description: str, extra_head: str 
     nav = [("index.html", "Home"), ("getting-started.html", "Get started"), ("crates.html", "Crates"),
            ("rbi.html", "RBI"), ("docs.html", "Docs"), (f"https://github.com/{REPO}", "GitHub")]
     links = "".join(f'<a href="{href}"{" aria-current=\"page\"" if href == current else ""}>{label}</a>' for href, label in nav)
-    full_title = "RB-Files: a file manager for Linux, Windows and RBI OS" if current == "index.html" else f"{title} · RB-Files"
+    full_title = "RB-Files: a file manager for Linux, Windows, macOS and RBI OS" if current == "index.html" else f"{title} · RB-Files"
     canonical = SITE_URL + ("" if current == "index.html" else current)
     return f"""<!doctype html>
 <html lang="en-GB">
@@ -159,14 +159,15 @@ def page(title: str, body: str, current: str, description: str, extra_head: str 
 FEATURES = [
     ("Crates, checked", "Select a <code>.rbicrate</code> and RB-Files checks every file's SHA-256 and size, what's missing, "
      "what was slipped in and unsafe paths, as the spec says, then shows exactly what changed."),
-    ("Windows and Linux", "One file manager on both, with the same look: the RBiPlane icons are built in."),
+    ("Windows, macOS and Linux", "One file manager on all three, with the same look: the RBiPlane icons are built in. "
+     "A Windows installer, a Mac app for Apple silicon and Intel, and Arch packages."),
     ("RB-Term where you are", "F4 opens RB-Term in the folder you're in. RBIScript scripts run in RB-Term with a click."),
     ("RBI's own files", "RBIScript scripts, crates, EDX Quill documents and RBI Kernel images have their own names, icons "
      "and actions."),
     ("Places and a path bar", "Home and its folders, drives and the bin; a path bar of buttons you can also type in."),
     ("Icons or details", "Big icons or a sortable list, find-as-you-type, hidden files, and an info panel with previews."),
     ("Safe copies", "Copies never overwrite: you get <code>notes (copy).txt</code>. Delete goes to the bin; deleting for good asks first."),
-    ("E_DX Rose", "Rose by night, Rose Dawn by day, following your system. Tested on Arch Linux and Windows in CI, with screenshots."),
+    ("E_DX Rose", "Rose by night, Rose Dawn by day, following your system. Tested on Arch Linux, Windows and macOS in CI, with screenshots."),
 ]
 
 
@@ -176,11 +177,16 @@ def release_box(rel: dict | None) -> tuple[str, str]:
                 '<p class="small">The first release appears here as soon as it\'s built.</p>')
     version = rel["tag_name"].lstrip("v")
     assets = rel.get("assets", [])
-    win = next((a for a in assets if a.get("name", "").endswith("-windows-x64.zip")), None)
-    pkg = next((a for a in assets if a.get("name", "").endswith(".pkg.tar.zst")), None)
+    def find(end):
+        return next((a for a in assets if a.get("name", "").endswith(end)), None)
+    win = find("-windows-x64-setup.exe") or find("-windows-x64.zip")
+    mac = find("-macos.dmg")
+    pkg = find(".pkg.tar.zst")
     links = []
     if win:
         links.append(f'<a href="{esc(win["browser_download_url"])}">Windows</a>')
+    if mac:
+        links.append(f'<a href="{esc(mac["browser_download_url"])}">macOS</a>')
     if pkg:
         links.append(f'<a href="{esc(pkg["browser_download_url"])}">Arch package</a>')
     extra = (": " + " · ".join(links)) if links else ""

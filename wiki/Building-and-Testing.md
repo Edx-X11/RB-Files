@@ -14,7 +14,8 @@ Needs CMake 3.21+, a C++20 compiler and Qt 6.4+ (Widgets and Svg).
 | Arch, CachyOS | `cmake ninja qt6-base qt6-svg` |
 | Fedora | `cmake qt6-qtbase-devel qt6-qtsvg-devel` |
 | Debian, Ubuntu | `cmake qt6-base-dev libqt6svg6-dev` |
-| Windows | Visual Studio 2022 and Qt 6 (MSVC 64-bit); then `windeployqt rb-files.exe` |
+| Windows | Visual Studio 2022 and Qt 6 (MSVC 64-bit); then `windeployqt rb-files.exe`. The installer: `iscc /DAppVersion=0.1.0 /DSourceDir=<folder> packaging\windows\rb-files.iss` (Inno Setup 6) |
+| macOS 12+ | Xcode's command-line tools and Qt 6.9+ (6.8 asks for the AGL framework, which the newest SDK dropped). Add `-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"` for one app for both kinds of Mac; it builds `RB-Files.app`, and `macdeployqt` makes it self-contained |
 
 `-DRBFILES_BUILD_APP=OFF` builds only the core and its tests, with no Qt.
 
@@ -42,7 +43,9 @@ crate checks: RBI Crate's good and tampered samples, an earlier crate, a crate w
 climbs out, and a file renamed inside an archive; and unpacking, which must refuse the tampered and
 unsafe crates, never overwrite, and leave nothing behind when stopped. `tests/make_fixtures.py` made the test archives.
 
-CI builds RB-Files on Arch Linux and Windows, runs the tests, then opens a demo folder
+CI builds RB-Files on Arch Linux, Windows and macOS (a universal app, checked with `lipo`), runs the
+tests, builds the Windows installer, installs it silently, starts the installed copy, uninstalls it and
+checks nothing is left behind. Then it opens a demo folder
 (`tests/demo_folder.py`) with a crate selected, in Rose and Rose Dawn, takes screenshots, and
 checks they show the palette's colours and the crate's result (`tests/check_screenshot.py`).
 

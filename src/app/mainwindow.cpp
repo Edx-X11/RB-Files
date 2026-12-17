@@ -48,6 +48,9 @@
 
 namespace rbfiles {
 
+static QString findRbTerm();
+
+
 // Sizes and dates the way the rest of RB-Files shows them: "14 KB", "16 Dec 2026, 13:56".
 class FileModel : public QFileSystemModel {
 public:
@@ -183,6 +186,19 @@ void MainWindow::buildActions()
         for (const QModelIndex &i : idx)
             if (i.column() == 0) activate(i);
     });
+#ifdef Q_OS_MACOS
+    // the Finder's keys too (Qt's Ctrl is ⌘ on a Mac, and Meta is the Control key)
+    m_up_a->setShortcuts({QKeySequence(Qt::CTRL | Qt::Key_Up), QKeySequence(Qt::ALT | Qt::Key_Up)});
+    m_open_a->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_Down));
+    m_trash_a->setShortcuts({QKeySequence(Qt::CTRL | Qt::Key_Backspace), QKeySequence::Delete});
+    m_delete_a->setShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_Backspace));
+    m_hidden_a->setShortcuts({QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Period), QKeySequence(Qt::CTRL | Qt::Key_H)});
+    m_info_a->setShortcuts({QKeySequence(Qt::CTRL | Qt::Key_I), QKeySequence(Qt::Key_F11)});
+    m_editPath_a->setShortcuts({QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_G), QKeySequence(Qt::CTRL | Qt::Key_L)});
+    m_nextTab_a->setShortcuts({QKeySequence(Qt::META | Qt::Key_Tab), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_BracketRight)});
+    m_prevTab_a->setShortcuts({QKeySequence(Qt::META | Qt::SHIFT | Qt::Key_Backtab), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_BracketLeft)});
+#endif
+    if (findRbTerm().isEmpty()) m_terminal_a->setText(tr("Open a terminal here"));
     // Backspace goes up, like most file managers, unless you're typing somewhere
     auto *backspace = new QAction(this);
     backspace->setShortcut(QKeySequence(Qt::Key_Backspace));
@@ -746,7 +762,21 @@ void MainWindow::openTerminal(const QString &folder, const QString &command)
         ok = QProcess::startDetached(rbterm, args, folder);
     } else {
         // no RB-Term: the system's terminal
-#ifdef Q_OS_WIN
+#if defined(Q_OS_MACOS)
+        if (command.isEmpty()) {
+            ok = QProcess::startDetached(QStringLiteral("/usr/bin/open"), {QStringLiteral("-a"), QStringLiteral("Terminal"), folder});
+        } else {
+            // Terminal runs the command in a new window, in the folder
+            auto quoted = [](QString s) {
+                return QLatin1Char('\'') + s.replace(QLatin1Char('\''), QStringLiteral("'\\''")) + QLatin1Char('\'');
+            };
+            QString line = QStringLiteral("cd %1 && %2").arg(quoted(folder), command);
+            line.replace(QLatin1Char('\\'), QStringLiteral("\\\\")).replace(QLatin1Char('"'), QStringLiteral("\\\""));
+            ok = QProcess::startDetached(QStringLiteral("/usr/bin/osascript"),
+                                         {QStringLiteral("-e"), QStringLiteral("tell application \"Terminal\" to do script \"%1\"").arg(line),
+                                          QStringLiteral("-e"), QStringLiteral("tell application \"Terminal\" to activate")});
+        }
+#elif defined(Q_OS_WIN)
         ok = QProcess::startDetached(QStringLiteral("wt.exe"), {QStringLiteral("-d"), QDir::toNativeSeparators(folder)}, folder) ||
              QProcess::startDetached(QStringLiteral("cmd.exe"), {QStringLiteral("/c"), QStringLiteral("start"), QStringLiteral("cmd.exe")}, folder);
 #else

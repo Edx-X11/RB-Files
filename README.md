@@ -2,7 +2,7 @@
 
 <h1 align="center">RB-Files</h1>
 
-<p align="center">A file manager for Linux, Windows and RBI OS, themed with <a href="https://github.com/Edx-X11/E_DX-Rose">E_DX Rose</a>.<br>
+<p align="center">A file manager for Linux, Windows, macOS and RBI OS, themed with <a href="https://github.com/Edx-X11/E_DX-Rose">E_DX Rose</a>.<br>
 It checks <a href="https://rbicrate.etworks.xyz/">.rbicrate</a> archives the moment you select them, knows RBI's own files, and opens <a href="https://term.etworks.xyz/">RB-Term</a> where you are.</p>
 
 <p align="center">
@@ -19,7 +19,7 @@ It checks <a href="https://rbicrate.etworks.xyz/">.rbicrate</a> archives the mom
 
 <p align="center"><img src="docs/screenshot-tampered.png" alt="A crate that was changed after sealing, with each problem listed" width="49%"> <img src="docs/screenshot-dawn.png" alt="RB-Files in Rose Dawn" width="49%"></p>
 
-<sub>Screenshots from CI, taken on every change: Arch Linux, and <a href="docs/screenshot-windows.png">Windows</a>.</sub>
+<sub>Screenshots from CI, taken on every change: Arch Linux, <a href="docs/screenshot-windows.png">Windows</a> and <a href="docs/screenshot-macos.png">macOS</a>.</sub>
 
 ## Download
 
@@ -27,12 +27,14 @@ Get the newest version from **[Releases](https://github.com/Edx-X11/RB-Files/rel
 
 | System | File | How |
 |---|---|---|
-| Windows 10 and 11 | `rb-files-…-windows-x64.zip` | Unzip anywhere and run `rb-files.exe`. Qt is included. |
+| Windows 10 and 11 | `rb-files-…-windows-x64-setup.exe` | Installs for you alone (no admin needed) or for everyone. Adds RB-Files to the Start menu and, if you tick it, **Open in RB-Files** to Explorer's right-click menu. Uninstall from Settings → Apps. |
+| Windows, without installing | `rb-files-…-windows-x64.zip` | Unzip anywhere and run `rb-files.exe`. Qt is included. |
+| macOS 12 or newer | `rb-files-…-macos.dmg` | One app for Apple silicon and Intel: drag RB-Files to Applications. It isn't notarised by Apple yet, so the first time, open it, then go to System Settings → Privacy & Security → **Open Anyway**. |
 | Arch Linux and CachyOS | from the [RBI packages](https://packages.etworks.xyz/) | Add the repo once, then `sudo pacman -S rb-files`. |
 | Arch Linux and CachyOS, by hand | `rb-files-…-x86_64.pkg.tar.zst` | `sudo pacman -U rb-files-…-x86_64.pkg.tar.zst` |
 | Any Linux | `rb-files-…-source.tar.gz` | [Build it](#build) with CMake and Qt 6. |
 
-Every release lists a `SHA256SUMS` file to check downloads with. Windows asks once before opening an app that isn't signed with a paid certificate.
+Every release lists a `SHA256SUMS` file to check downloads with. Windows and macOS ask once before opening an app that isn't signed with a paid certificate.
 
 ## What it does
 
@@ -59,9 +61,11 @@ ctest --test-dir build
 ```
 
 Arch Linux and CachyOS: `sudo pacman -S cmake qt6-base qt6-svg`. Windows: Visual Studio 2022 and Qt 6
-(MSVC 64-bit), then `windeployqt rb-files.exe`.
+(MSVC 64-bit), then `windeployqt rb-files.exe`; `packaging/windows/rb-files.iss` makes the installer with
+Inno Setup 6. macOS: Xcode's command-line tools and Qt 6.9 or newer; the build is `RB-Files.app`, and
+`macdeployqt RB-Files.app` makes it self-contained.
 
-The core (`src/core`) has no Qt and no zlib: its own DEFLATE decoder, SHA-256, ZIP and JSON readers, the crate checks and safe unpacking, tested against RBI Crate's good and tampered sample crates. CI builds the window on Arch Linux and Windows, opens a demo folder with a crate selected in Rose and Rose Dawn, and checks the screenshots.
+The core (`src/core`) has no Qt and no zlib: its own DEFLATE decoder, SHA-256, ZIP and JSON readers, the crate checks and safe unpacking, tested against RBI Crate's good and tampered sample crates. CI builds the window on Arch Linux, Windows and macOS (one app for Apple silicon and Intel), installs and uninstalls the Windows installer, opens a demo folder with a crate selected in Rose and Rose Dawn, and checks the screenshots.
 
 ## Part of RBI OS
 

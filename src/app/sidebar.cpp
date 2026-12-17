@@ -6,6 +6,7 @@
 #include <QHeaderView>
 #include <QStandardPaths>
 #include <QStorageInfo>
+#include <QEvent>
 
 namespace rbfiles {
 
@@ -17,6 +18,10 @@ QString trashFilesPath()
     QString data = qEnvironmentVariable("XDG_DATA_HOME");
     if (data.isEmpty()) data = QDir::homePath() + QStringLiteral("/.local/share");
     return data + QStringLiteral("/Trash/files");
+#elif defined(Q_OS_MACOS)
+    // the Finder's bin; macOS only lets an app look inside it with Full Disk Access
+    const QString bin = QDir::homePath() + QStringLiteral("/.Trash");
+    return QDir(bin).isReadable() ? bin : QString();
 #else
     return {};
 #endif
@@ -47,7 +52,7 @@ QTreeWidgetItem *Sidebar::section(const QString &title)
     f.setBold(true);
     f.setLetterSpacing(QFont::PercentageSpacing, 110);
     s->setFont(0, f);
-    s->setForeground(0, palette().color(QPalette::Disabled, QPalette::Text));
+    s->setForeground(0, palette().color(QPalette::PlaceholderText));
     s->setExpanded(true);
     return s;
 }
@@ -81,7 +86,7 @@ void Sidebar::refresh()
             addPlace(places, tr(s.label), p, IconProvider::folderIconName(p));
     }
     const QString trash = trashFilesPath();
-    if (!trash.isEmpty() && QDir().mkpath(trash)) {   // the bin's folder appears on first use; make it so it can be opened
+    if (!trash.isEmpty() && (QFileInfo(trash).isDir() || QDir().mkpath(trash))) {   // the bin's folder appears on first use; make it so it can be opened
         const bool full = QDir(trash).exists() && !QDir(trash).isEmpty(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot);
         addPlace(places, tr("Bin"), trash, full ? QStringLiteral("user-trash-full") : QStringLiteral("user-trash"));
     }
@@ -95,20 +100,37 @@ void Sidebar::refresh()
         const bool user = root == QLatin1String("/") || root.startsWith(QLatin1String("/run/media/")) ||
                           root.startsWith(QLatin1String("/media/")) || root.startsWith(QLatin1String("/mnt/"));
         if (!user) continue;
+#elif defined(Q_OS_MACOS)
+        // the startup disk, and whatever is mounted in /Volumes; not the system's own hidden volumes
+        const bool user = root == QLatin1String("/") ||
+                          (root.startsWith(QLatin1String("/Volumes/")) && !root.startsWith(QLatin1String("/Volumes/com.apple.")));
+        if (!user) continue;
 #endif
         QString label = v.displayName();
         if (root == QLatin1String("/")) label = tr("This computer");
         if (label.isEmpty()) label = QDir::toNativeSeparators(root);
         const QByteArray fs = v.fileSystemType().toLower();
         QString icon = QStringLiteral("drive-harddisk");
-        if (root.startsWith(QLatin1String("/run/media/")) || root.startsWith(QLatin1String("/media/")) || fs.contains("vfat") ||
+        if (root.startsWith(QLatin1String("/run/media/")) || root.startsWith(QLatin1String("/media/")) ||
+            root.startsWith(QLatin1String("/Volumes/")) || fs.contains("vfat") || fs.contains("msdos") ||
             fs.contains("exfat"))
             icon = QStringLiteral("drive-removable-media");
-        if (fs.contains("iso9660") || fs.contains("udf")) icon = QStringLiteral("drive-optical");
+        if (fs.contains("iso9660") || fs.contains("udf") || fs.contains("cd9660")) icon = QStringLiteral("drive-optical");
         addPlace(drives, label, root, icon);
     }
     if (drives->childCount() == 0) delete drives;
     expandAll();
+}
+
+void Sidebar::recolourSections()
+{
+    for (int i = 0; i < topLevelItemCount(); ++i) topLevelItem(i)->setForeground(0, palette().color(QPalette::PlaceholderText));
+}
+
+void Sidebar::changeEvent(QEvent *event)
+{
+    QTreeWidget::changeEvent(event);
+    if (event->type() == QEvent::PaletteChange) recolourSections();
 }
 
 void Sidebar::showPath(const QString &path)

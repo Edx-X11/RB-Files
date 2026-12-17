@@ -1,7 +1,7 @@
 name: Release
 
 # Every push to main makes a release, v<VERSION>.<run number> (VERSION holds "0.1"):
-# the source, an Arch package built from it, a Linux build and a Windows build.
+# the source, an Arch package built from it, a Linux build, a Windows build and a macOS build.
 
 on:
   push:
@@ -84,17 +84,54 @@ jobs:
           $dir = "rb-files-$v-windows-x64"
           New-Item -ItemType Directory -Force -Path "dist/$dir" | Out-Null
           Copy-Item build/rb-files.exe "dist/$dir/"
-          windeployqt --no-translations --release "dist/$dir/rb-files.exe"
+          windeployqt --no-translations --no-opengl-sw --release "dist/$dir/rb-files.exe"
           Copy-Item README.md, LICENSE "dist/$dir/"
           New-Item -ItemType Directory -Force -Path out | Out-Null
           Compress-Archive -Path "dist/$dir" -DestinationPath "out/$dir.zip"
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc /Qp /DAppVersion="$v" /DSourceDir="$PWD\dist\$dir" /DOutputDir="$PWD\out" packaging\windows\rb-files.iss
+          if ($LASTEXITCODE) { throw "Inno Setup failed" }
       - uses: actions/upload-artifact@v4
         with:
           name: windows
           path: out
 
+  macos:
+    needs: linux
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.9.*'   # 6.8's CMake files still ask for the AGL framework, which the newest macOS SDK dropped
+          cache: true
+      - name: Build a universal app (Apple silicon and Intel)
+        run: |
+          v="${{ needs.linux.outputs.version }}"
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 -DRBFILES_VERSION="$v"
+          cmake --build build -j3
+          ctest --test-dir build --output-on-failure
+      - name: Disk image
+        run: |
+          v="${{ needs.linux.outputs.version }}"
+          macdeployqt build/RB-Files.app
+          # not notarised: signed "ad hoc", which Apple silicon needs to run it at all
+          codesign --force --deep --sign - build/RB-Files.app
+          codesign --verify --deep --strict build/RB-Files.app
+          mkdir -p dmg out
+          cp -R build/RB-Files.app dmg/
+          ln -s /Applications dmg/Applications
+          cp README.md LICENSE dmg/
+          hdiutil create -volname "RB-Files $v" -srcfolder dmg -format UDZO -ov "out/rb-files-$v-macos.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: out
+
   publish:
-    needs: [linux, windows]
+    needs: [linux, windows, macos]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -111,7 +148,12 @@ jobs:
           cat > /tmp/notes.md <<NOTES
           RB-Files $v, built from ${GITHUB_SHA::7}.
 
-          - **Windows 10 and 11:** unzip \`rb-files-$v-windows-x64.zip\` and run \`rb-files.exe\`.
+          - **Windows 10 and 11:** run \`rb-files-$v-windows-x64-setup.exe\`. It installs for you alone (no admin needed) or
+            for everyone, adds RB-Files to the Start menu and, if you like, "Open in RB-Files" to Explorer's right-click menu.
+            Or unzip \`rb-files-$v-windows-x64.zip\` and run \`rb-files.exe\` without installing.
+          - **macOS 12 or newer (Apple silicon and Intel):** open \`rb-files-$v-macos.dmg\` and drag RB-Files to Applications.
+            It isn't notarised by Apple yet, so the first time, open it, then allow it in System Settings → Privacy & Security
+            → Open Anyway.
           - **Arch Linux and CachyOS:** \`sudo pacman -U rb-files-$v-1-x86_64.pkg.tar.zst\`, or build it with \`PKGBUILD\`.
           - **Other Linux:** build from \`rb-files-$v-source.tar.gz\` (see the README). \`rb-files-$v-linux-x86_64.tar.gz\`
             is a build for Arch, needing Qt 6.

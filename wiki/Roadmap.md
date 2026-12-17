@@ -11,9 +11,14 @@
 - Open RB-Term here, Run in RB-Term, Open in RBI Crate and EDX Quill
 - Rose and Rose Dawn with the RBiPlane icons; CI on Linux and Windows with screenshots; releases
   with an Arch package, and in the RBI package repository
+- macOS: a universal app (Apple silicon and Intel) in a .dmg, the Finder's keys, drives in /Volumes,
+  folders dropped on the Dock icon, Terminal for "Open a terminal here"
+- a Windows installer: per user or for everyone, Start menu, "Open in RB-Files" in Explorer
 
 ## Next
 
+- notarising the Mac app, and signing the Windows installer, once there's an Apple Developer ID and a
+  code-signing certificate
 - a split view (two folders side by side)
 - look inside zips and crates as folders (extracting them is done)
 - thumbnails in the icon view

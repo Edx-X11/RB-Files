@@ -15,7 +15,11 @@ public:
 signals:
     void placeChosen(const QString &path);
 
+protected:
+    void changeEvent(QEvent *event) override;   // the section titles take the theme's muted colour
+
 private:
+    void recolourSections();
     QTreeWidgetItem *section(const QString &title);
     void addPlace(QTreeWidgetItem *section, const QString &label, const QString &path, const QString &icon);
 };
