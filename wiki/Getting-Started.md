@@ -38,8 +38,11 @@ or build it from the release's `PKGBUILD` with `makepkg -si`.
 ## Find your way round
 
 - **Left:** places (Home, Desktop, Documents, Downloads, Pictures, Music, Videos, the bin), your
-  pinned folders and drives. Click one to go there; right-click for **Open in a new tab** or
-  **Unpin**. To pin a folder, right-click it and choose **Pin to the sidebar**.
+  pinned folders, your drives and network shares. Click one to go there; right-click for **Open in
+  a new tab** or **Unpin**. To pin a folder, right-click it and choose **Pin to the sidebar**.
+  Each drive and share shows a bar of how full it is and the space left (pink past 90%); hover for
+  the exact sizes, the device and the file system. Shares (SMB, NFS, SSHFS, WebDAV, rclone, ones
+  opened in your desktop's file dialogs, mapped drives on Windows) are under **Network**.
 - **Top:** back, forward and up; the path bar, where each part is a button (click the empty end, or
   press Ctrl+L, to type a location; `~` means your home folder); Find, which narrows the folder to
   names containing what you type; icons or details; Open RB-Term here; the info panel; and the
@@ -50,6 +53,13 @@ or build it from the release's `PKGBUILD` with `makepkg -si`.
 - **Right:** the info panel (F11): what's selected, its size and dates, a preview of pictures and
   text, and for crates, the full check. See [[Crates]].
 - **Bottom:** how many folders and files, what's selected, and the space left on this drive.
+
+## Keeping it up to date
+
+RB-Files looks for a new version once a day. If you installed it with the Windows installer or the
+Mac app, it downloads the new version in the background and installs it when you close RB-Files;
+a bar at the top tells you, with **What's new** and **Restart and update**. Arch packages update
+with `sudo pacman -Syu`. Everything is under More → Updates; [[Updates]] has the details.
 
 ## Starting it
 

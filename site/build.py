@@ -165,6 +165,10 @@ FEATURES = [
     ("RBI's own files", "RBIScript scripts, crates, EDX Quill documents and RBI Kernel images have their own names, icons "
      "and actions."),
     ("Places and a path bar", "Home and its folders, drives and the bin; a path bar of buttons you can also type in."),
+    ("Drives and network shares", "A bar for how full each drive is, and a Network section for SMB, NFS, SSHFS and other shares, "
+     "mapped drives and shares in <code>/Volumes</code>."),
+    ("Keeps itself up to date", "A daily check for new versions. On Windows and macOS it downloads them in the background, checks them "
+     "against the release's SHA256SUMS and installs them when you close it. Arch packages update with pacman."),
     ("Icons or details", "Big icons or a sortable list, find-as-you-type, hidden files, and an info panel with previews."),
     ("Safe copies", "Copies never overwrite: you get <code>notes (copy).txt</code>. Delete goes to the bin; deleting for good asks first."),
     ("E_DX Rose", "Rose by night, Rose Dawn by day, following your system. Tested on Arch Linux, Windows and macOS in CI, with screenshots."),

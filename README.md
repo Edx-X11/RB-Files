@@ -39,6 +39,9 @@ Every release lists a `SHA256SUMS` file to check downloads with. Windows and mac
 ## What it does
 
 - **Places, pinned folders, drives and the bin** on the left (right-click any folder: **Pin to the sidebar**); a path bar of clickable folders you can also type in (Ctrl+L).
+- **How full each drive is**: every drive has a bar and the space left under its name, turning pink past 90%. Hover for the exact numbers and the file system. Plugging in a drive or mounting a share shows up within 20 seconds.
+- **Network drives** in their own section: SMB/Windows shares, NFS, SSHFS, WebDAV and rclone mounts, shares opened in KDE or GNOME (shown as "media on nas"), mapped drives on Windows and shares in `/Volumes` on macOS.
+- **Updates**: once a day RB-Files asks GitHub for the newest release. With the Windows installer or the Mac app it downloads it in the background, checks it against the release's `SHA256SUMS`, and installs it when you close RB-Files (or now, with **Restart and update**). Arch packages are left to pacman. More → Updates turns either part off. See [Updates](https://github.com/Edx-X11/RB-Files/wiki/Updates).
 - **Tabs** (Ctrl+T, or middle-click a folder), reopened next time.
 - **Icons or details** (Ctrl+1, Ctrl+2), with thumbnails of pictures in the icon view (made in the background and shared with other apps through the freedesktop thumbnail cache), find-as-you-type (Ctrl+F), hidden files (Ctrl+H), and an info panel with sizes, dates, and previews of pictures and text (F11).
 - **Crates, checked.** Select a `.rbicrate` and RB-Files reads it the way the [.rbicrate spec](https://github.com/Edx-X11/rbicrate/blob/main/spec/SPEC.md) says a reader must: every file's SHA-256 and size, files missing or slipped in, unsafe paths. It shows the crate's name, kind, author and tags, and either **Verified** or exactly what changed.
@@ -47,7 +50,7 @@ Every release lists a `SHA256SUMS` file to check downloads with. Windows and mac
 - **RBI built in**: F4 opens RB-Term in the folder you're in, `.rbis` scripts run in RB-Term, crates open in [RBI Crate](https://github.com/Edx-X11/rbicrate) and documents in [EDX Quill](https://github.com/Edx-X11/EDX-Quill).
 - **The same look everywhere**: the [RBiPlane](https://github.com/Edx-X11/RBiPlaneDE) icons are built in, in Rose by night and Rose Dawn by day.
 
-The [wiki](https://github.com/Edx-X11/RB-Files/wiki) has the full guide: [crates](https://github.com/Edx-X11/RB-Files/wiki/Crates), [working with files](https://github.com/Edx-X11/RB-Files/wiki/Working-With-Files), [RBI integration](https://github.com/Edx-X11/RB-Files/wiki/RBI-Integration) and [shortcuts](https://github.com/Edx-X11/RB-Files/wiki/Keyboard-Shortcuts).
+The [wiki](https://github.com/Edx-X11/RB-Files/wiki) has the full guide: [crates](https://github.com/Edx-X11/RB-Files/wiki/Crates), [working with files](https://github.com/Edx-X11/RB-Files/wiki/Working-With-Files), [RBI integration](https://github.com/Edx-X11/RB-Files/wiki/RBI-Integration), [updates](https://github.com/Edx-X11/RB-Files/wiki/Updates) and [shortcuts](https://github.com/Edx-X11/RB-Files/wiki/Keyboard-Shortcuts).
 
 ## Build
 
