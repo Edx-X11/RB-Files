@@ -18,6 +18,7 @@
 #include <QStyledItemDelegate>
 #include <QThreadPool>
 #include <QUrl>
+#include <QStyle>
 
 #include "files.h"
 
@@ -193,9 +194,9 @@ public:
         const QRect nameRect(x, r.top(), r.right() - x, fm.height());
         p->drawText(nameRect, Qt::AlignLeft | Qt::AlignVCenter, fm.elidedText(opt.text, Qt::ElideMiddle, nameRect.width()));
 
-        QFont small = opt.font;
-        small.setPointSizeF(small.pointSizeF() * 0.8);
-        const QFontMetrics sm(small);
+        QFont smallFont = opt.font;
+        smallFont.setPointSizeF(smallFont.pointSizeF() * 0.8);
+        const QFontMetrics sm(smallFont);
         const QString freeText = QObject::tr("%1 free").arg(QString::fromStdString(humanSize(quint64(std::max<qint64>(0, freeBytes)))));
         const int textW = sm.horizontalAdvance(freeText);
         const int lineY = r.top() + fm.height() + 3;
@@ -216,7 +217,7 @@ public:
         QColor muted = text;
         muted.setAlphaF(0.7);
         p->setPen(muted);
-        p->setFont(small);
+        p->setFont(smallFont);
         p->drawText(QRect(bar.right() + 6, lineY, textW + 2, sm.height()), Qt::AlignLeft | Qt::AlignVCenter, freeText);
     }
 };

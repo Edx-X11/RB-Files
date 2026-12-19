@@ -12,6 +12,8 @@
 
 class QAbstractItemView;
 class QAction;
+class QFrame;
+class QPushButton;
 class QFileSystemModel;
 class QLabel;
 class QLineEdit;
@@ -28,8 +30,6 @@ class InfoPanel;
 class PathBar;
 class Sidebar;
 class Thumbnails;
-class QFrame;
-class QPushButton;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT

@@ -11,6 +11,8 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkReply>
+#include <QNetworkRequest>
+#include <QUrl>
 #include <QProcess>
 #include <QSaveFile>
 #include <QStandardPaths>
