@@ -338,7 +338,7 @@ void MainWindow::buildLayout()
     menu->addSeparator();
     auto *updates = menu->addMenu(tr("Updates"));
     updates->addAction(tr("Check for updates now"), this, [this] {
-        m_updateDismissed = false;
+        m_settings.remove(QStringLiteral("updates/dismissed"));
         Updater::instance().check(true);
         statusBar()->showMessage(tr("Looking for a new version…"), 3000);
     });
@@ -455,7 +455,7 @@ void MainWindow::buildLayout()
     bannerLayout->addWidget(m_updateNow);
     bannerLayout->addWidget(dismiss);
     connect(dismiss, &QPushButton::clicked, this, [this] {
-        m_updateDismissed = true;
+        m_settings.setValue(QStringLiteral("updates/dismissed"), Updater::instance().release().version);   // until the next version
         updateBanner();
     });
     connect(m_updateNotes, &QPushButton::clicked, this, [] { QDesktopServices::openUrl(QUrl(Updater::instance().release().url)); });
@@ -1128,7 +1128,8 @@ void MainWindow::updateBanner()
     m_updateText->setText(text);
     m_updateNow->setText(button);
     m_updateNow->setVisible(!button.isEmpty());
-    m_updateBanner->setVisible(!text.isEmpty() && !m_updateDismissed);
+    const bool dismissed = !v.isEmpty() && m_settings.value(QStringLiteral("updates/dismissed")).toString() == v;
+    m_updateBanner->setVisible(!text.isEmpty() && !dismissed);
 }
 
 void MainWindow::closeEvent(QCloseEvent *e)

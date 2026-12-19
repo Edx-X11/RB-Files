@@ -116,7 +116,6 @@ private:
     QFrame *m_updateBanner = nullptr;
     QLabel *m_updateText = nullptr;
     QPushButton *m_updateNow = nullptr, *m_updateNotes = nullptr;
-    bool m_updateDismissed = false;
     void updateBanner();
     Thumbnails *m_thumbs = nullptr;
     void updateThumbnailMode();

@@ -13,7 +13,8 @@ RB-Files checks for new versions itself. What it does next depends on how you in
 
 - Once a day at most, a few seconds after RB-Files starts, it asks GitHub for the newest release of
   [Edx-X11/RB-Files](https://github.com/Edx-X11/RB-Files/releases/latest). Nothing else is sent:
-  no ID, no usage numbers. Versions you build yourself (`0.1-dev`) don't check.
+  no ID, no usage numbers. A copy you build yourself (numbered `0.1`, where releases are `0.1.N`)
+  doesn't check on its own; **Check for updates now** still works.
 - A newer version shows a bar at the top with **What's new** (the release notes), a button for the
   next step, and ✕ to hide it until the next version.
 - **Every download is checked.** RB-Files downloads the release's `SHA256SUMS` and only keeps the

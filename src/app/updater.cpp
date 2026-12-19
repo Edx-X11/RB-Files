@@ -113,7 +113,8 @@ void Updater::setState(State s, const QString &error)
 
 void Updater::checkIfDue()
 {
-    if (!autoCheck() || versionNumbers(QCoreApplication::applicationVersion().toStdString()).empty()) return;   // a dev build
+    // releases are numbered 0.1.N; a copy built from the source is just "0.1", and doesn't check on its own
+    if (!autoCheck() || versionNumbers(QCoreApplication::applicationVersion().toStdString()).size() < 3) return;
     const QDateTime last = m_settings.value(QStringLiteral("updates/lastCheck")).toDateTime();
     if (last.isValid() && last.secsTo(QDateTime::currentDateTimeUtc()) < 20 * 3600) {
         // checked today: but a download found then may still be waiting
