@@ -10,6 +10,7 @@
 #include <QStyleFactory>
 #include <QSvgRenderer>
 #include <QTimer>
+#include <QTreeWidget>
 #include <QUrl>
 #include <QAction>
 #include <QFileOpenEvent>
@@ -153,6 +154,20 @@ int main(int argc, char **argv)
         QTimer::singleShot(parser.value(shotAfterOpt).toInt(), &window, [&window, file] {
             const bool ok = window.grab().save(file);
             std::printf("%s %s\n", ok ? "saved" : "could not save", qPrintable(file));
+            // what the sidebar showed, so tests can check it without looking at the picture
+            if (auto *side = window.findChild<QTreeWidget *>()) {
+                for (int i = 0; i < side->topLevelItemCount(); ++i) {
+                    const QTreeWidgetItem *section = side->topLevelItem(i);
+                    std::printf("sidebar: [%s]\n", qPrintable(section->text(0)));
+                    for (int j = 0; j < section->childCount(); ++j) {
+                        const QTreeWidgetItem *it = section->child(j);
+                        const qint64 total = it->data(0, Qt::UserRole + 2).toLongLong();
+                        std::printf("sidebar:   %s%s\n", qPrintable(it->text(0)),
+                                    total > 0 ? qPrintable(QStringLiteral(" (bar: %1 free of %2)").arg(it->data(0, Qt::UserRole + 3).toLongLong()).arg(total)) : "");
+                    }
+                }
+            }
+            std::fflush(stdout);
             QApplication::exit(ok ? 0 : 1);
         });
     }

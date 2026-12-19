@@ -42,8 +42,14 @@ jobs:
           chown -R tester /home/tester build
           for theme in rose dawn; do
             runuser -u tester -- env HOME=/home/tester QT_QPA_PLATFORM=offscreen ./build/rb-files --theme $theme --size 1100x660 \
-              --select "Harborlight notes.rbicrate" --screenshot "/tmp/rb-files-$theme.png" --screenshot-after 3000 /home/tester/Demo
+              --select "Harborlight notes.rbicrate" --screenshot "/tmp/rb-files-$theme.png" --screenshot-after 3000 /home/tester/Demo | tee "/tmp/side-$theme.txt"
           done
+          # the sidebar: drives with a storage bar, and the share under Network with its friendly name
+          grep -q "sidebar: \[Drives\]" /tmp/side-rose.txt
+          grep -A20 "sidebar: \[Drives\]" /tmp/side-rose.txt | grep -q "(bar: [0-9]* free of [1-9]"
+          grep -q "sidebar: \[Network\]" /tmp/side-rose.txt
+          grep -A5 "sidebar: \[Network\]" /tmp/side-rose.txt | grep -q "sidebar:   media on nas"
+          echo "ok   the sidebar shows how full each drive is, and a Network section with 'media on nas'"
           runuser -u tester -- env HOME=/home/tester QT_QPA_PLATFORM=offscreen ./build/rb-files --theme rose --size 1100x660 --details \
             --select "Harborlight notes (changed).rbicrate" --screenshot /tmp/rb-files-tampered.png --screenshot-after 3000 /home/tester/Demo
           SCREENSHOT_FULL=1 python3 tests/check_screenshot.py /tmp/rb-files-rose.png /tmp/rb-files-dawn.png /tmp/rb-files-tampered.png
