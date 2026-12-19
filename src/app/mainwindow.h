@@ -12,6 +12,8 @@
 
 class QAbstractItemView;
 class QAction;
+class QFrame;
+class QPushButton;
 class QFileSystemModel;
 class QLabel;
 class QLineEdit;
@@ -111,6 +113,10 @@ private:
     int m_tab = -1;
     bool m_switching = false;
     QAction *m_thumbs_a = nullptr;
+    QFrame *m_updateBanner = nullptr;
+    QLabel *m_updateText = nullptr;
+    QPushButton *m_updateNow = nullptr, *m_updateNotes = nullptr;
+    void updateBanner();
     Thumbnails *m_thumbs = nullptr;
     void updateThumbnailMode();
     QAction *m_newTab_a = nullptr, *m_closeTab_a = nullptr, *m_nextTab_a = nullptr, *m_prevTab_a = nullptr;

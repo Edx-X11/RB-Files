@@ -16,6 +16,10 @@
 - a Windows installer: per user or for everyone, Start menu, "Open in RB-Files" in Explorer
 - picture thumbnails in the icon view, in the background, through the freedesktop thumbnail cache
 - pinned folders in the sidebar
+- how full each drive is, and a Network section (SMB, NFS, SSHFS, WebDAV, rclone, GVFS, mapped
+  drives), rescanned in the background
+- updates: a daily check, a background download checked against `SHA256SUMS`, installed on close
+  or with Restart and update (Windows installer and Mac app); tested end to end on Windows in CI
 
 ## Next
 

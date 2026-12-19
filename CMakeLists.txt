@@ -20,7 +20,7 @@ option(RBFILES_BUILD_TESTS "Build the tests" ON)
 # the core: ZIP, DEFLATE, SHA-256, JSON, .rbicrate checks and file helpers. No Qt, no zlib.
 add_library(rbfiles_core STATIC
   src/core/inflate.cpp src/core/sha256.cpp src/core/zip.cpp src/core/json.cpp src/core/crate.cpp src/core/files.cpp
-  src/core/unpack.cpp)
+  src/core/unpack.cpp src/core/update.cpp)
 target_include_directories(rbfiles_core PUBLIC src/core)
 if(MSVC)
   target_compile_options(rbfiles_core PRIVATE /W4 /utf-8)
@@ -41,11 +41,11 @@ if(RBFILES_BUILD_TESTS)
 endif()
 
 if(RBFILES_BUILD_APP)
-  find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets Svg)
+  find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets Svg Network)
   set(CMAKE_AUTOMOC ON)
   set(APP_SOURCES
     src/app/main.cpp src/app/mainwindow.cpp src/app/sidebar.cpp src/app/pathbar.cpp src/app/infopanel.cpp
-    src/app/iconprovider.cpp src/app/fileops.cpp src/app/theme.cpp src/app/thumbnails.cpp)
+    src/app/iconprovider.cpp src/app/fileops.cpp src/app/theme.cpp src/app/thumbnails.cpp src/app/updater.cpp)
   if(WIN32)
     list(APPEND APP_SOURCES data/rb-files.rc)
   endif()
@@ -65,7 +65,12 @@ if(RBFILES_BUILD_APP)
       MACOSX_BUNDLE_BUNDLE_VERSION "${RBFILES_VERSION}"
       MACOSX_BUNDLE_SHORT_VERSION_STRING "${RBFILES_VERSION}")
   endif()
-  target_link_libraries(rb-files PRIVATE rbfiles_core Qt6::Widgets Qt6::Svg)
+  target_link_libraries(rb-files PRIVATE rbfiles_core Qt6::Widgets Qt6::Svg Qt6::Network)
+  # A distribution's package sets this to the package manager's name (pacman): RB-Files then leaves updates to it.
+  set(RBFILES_PACKAGED "" CACHE STRING "Name of the package manager that updates RB-Files, if any")
+  if(RBFILES_PACKAGED)
+    target_compile_definitions(rb-files PRIVATE RBFILES_PACKAGED="${RBFILES_PACKAGED}")
+  endif()
   target_compile_definitions(rb-files PRIVATE RBFILES_VERSION="${RBFILES_VERSION}")
   if(MSVC)
     target_compile_options(rb-files PRIVATE /utf-8)

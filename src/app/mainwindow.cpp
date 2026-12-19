@@ -1,6 +1,7 @@
 // RB-Files: the window. (MIT)
 #include "mainwindow.h"
 #include "thumbnails.h"
+#include "updater.h"
 #include "fileops.h"
 #include "files.h"
 #include "infopanel.h"
@@ -49,6 +50,8 @@
 #include <QTreeView>
 #include <QUrl>
 #include <QVBoxLayout>
+#include <QPushButton>
+#include <QFrame>
 
 namespace rbfiles {
 
@@ -333,9 +336,29 @@ void MainWindow::buildLayout()
         });
     }
     menu->addSeparator();
+    auto *updates = menu->addMenu(tr("Updates"));
+    updates->addAction(tr("Check for updates now"), this, [this] {
+        m_settings.remove(QStringLiteral("updates/dismissed"));
+        Updater::instance().check(true);
+        statusBar()->showMessage(tr("Looking for a new version…"), 3000);
+    });
+    auto *autoCheck = updates->addAction(tr("Check once a day"));
+    autoCheck->setCheckable(true);
+    auto *autoInstall = updates->addAction(tr("Download new versions and install them when RB-Files closes"));
+    autoInstall->setCheckable(true);
+    connect(updates, &QMenu::aboutToShow, this, [autoCheck, autoInstall] {
+        Updater &u = Updater::instance();
+        autoCheck->setChecked(u.autoCheck());
+        autoInstall->setChecked(u.installOnQuit());
+        autoInstall->setVisible(u.canInstall());
+    });
+    connect(autoCheck, &QAction::toggled, this, [](bool on) { Updater::instance().setAutoCheck(on); });
+    connect(autoInstall, &QAction::toggled, this, [](bool on) { Updater::instance().setInstallOnQuit(on); });
+    updates->addSeparator();
+    updates->addAction(Updater::instance().kindText())->setEnabled(false);
     menu->addAction(tr("About RB-Files"), this, [this] {
         QMessageBox::about(this, tr("About RB-Files"),
-                           tr("<h3>RB-Files %1</h3><p>A file manager for Linux, Windows and RBI OS, in E_DX Rose. It checks "
+                           tr("<h3>RB-Files %1</h3><p>A file manager for Linux, Windows, macOS and RBI OS, in E_DX Rose. It checks "
                               ".rbicrate files as you select them and opens RB-Term where you are.</p>"
                               "<p>MIT licensed. Made by Maddie/Matta (E_DX) for RBIndustries.<br>"
                               "<a href='https://files.etworks.xyz/'>files.etworks.xyz</a></p>")
@@ -415,6 +438,42 @@ void MainWindow::buildLayout()
     auto *middleLayout = new QVBoxLayout(middle);
     middleLayout->setContentsMargins(0, 0, 0, 0);
     middleLayout->setSpacing(4);
+    // "RB-Files 0.1.20 is ready": a quiet strip above the files, never a pop-up
+    m_updateBanner = new QFrame(this);
+    m_updateBanner->setObjectName(QStringLiteral("updateBanner"));
+    auto *bannerLayout = new QHBoxLayout(m_updateBanner);
+    bannerLayout->setContentsMargins(12, 6, 6, 6);
+    m_updateText = new QLabel(m_updateBanner);
+    m_updateText->setWordWrap(true);
+    m_updateNow = new QPushButton(m_updateBanner);
+    m_updateNow->setObjectName(QStringLiteral("updatePrimary"));
+    m_updateNotes = new QPushButton(tr("What's new"), m_updateBanner);
+    auto *dismiss = new QPushButton(QStringLiteral("✕"), m_updateBanner);
+    dismiss->setToolTip(tr("Hide this until RB-Files opens again"));
+    bannerLayout->addWidget(m_updateText, 1);
+    bannerLayout->addWidget(m_updateNotes);
+    bannerLayout->addWidget(m_updateNow);
+    bannerLayout->addWidget(dismiss);
+    connect(dismiss, &QPushButton::clicked, this, [this] {
+        m_settings.setValue(QStringLiteral("updates/dismissed"), Updater::instance().release().version);   // until the next version
+        updateBanner();
+    });
+    connect(m_updateNotes, &QPushButton::clicked, this, [] { QDesktopServices::openUrl(QUrl(Updater::instance().release().url)); });
+    connect(m_updateNow, &QPushButton::clicked, this, [this] {
+        Updater &u = Updater::instance();
+        if (u.state() == Updater::State::Ready) {
+            u.install(true);
+        } else if (u.kind() == InstallKind::PackageManager) {
+            openTerminal(QDir::homePath(), QStringLiteral("sudo pacman -Syu"));
+        } else if (u.canInstall()) {
+            u.download();
+        } else {
+            QDesktopServices::openUrl(QUrl(u.release().url));
+        }
+    });
+    connect(&Updater::instance(), &Updater::changed, this, [this] { updateBanner(); });
+    m_updateBanner->hide();
+    middleLayout->addWidget(m_updateBanner);
     middleLayout->addWidget(m_tabBar);
     middleLayout->addWidget(m_views, 1);
 
@@ -1029,6 +1088,48 @@ bool MainWindow::restoreTabs()
     const int current = std::clamp(m_settings.value(QStringLiteral("currentTab"), 0).toInt(), 0, int(paths.size()) - 1);
     m_tabBar->setCurrentIndex(current);
     return true;
+}
+
+void MainWindow::updateBanner()
+{
+    Updater &u = Updater::instance();
+    const QString v = u.release().version;
+    QString text, button;
+    switch (u.state()) {
+    case Updater::State::Available:
+        if (u.kind() == InstallKind::PackageManager) {
+            text = tr("<b>RB-Files %1 is out.</b> Your package manager installs it with the rest of your updates.").arg(v);
+            button = tr("Update now");
+        } else if (u.canInstall()) {
+            text = tr("<b>RB-Files %1 is out.</b>").arg(v);
+            button = tr("Download it");
+        } else {
+            text = tr("<b>RB-Files %1 is out.</b> Get it from the releases page.").arg(v);
+            button = tr("Open the download");
+        }
+        break;
+    case Updater::State::Downloading:
+        text = tr("Downloading RB-Files %1…").arg(v);
+        break;
+    case Updater::State::Ready:
+        text = u.installOnQuit() ? tr("<b>RB-Files %1 is ready.</b> It installs when you close RB-Files.").arg(v)
+                                 : tr("<b>RB-Files %1 is ready</b> to install.").arg(v);
+        button = tr("Restart and update");
+        break;
+    case Updater::State::UpToDate:
+        statusBar()->showMessage(tr("RB-Files %1 is the newest version.").arg(QCoreApplication::applicationVersion()), 5000);
+        break;
+    case Updater::State::Failed:
+        statusBar()->showMessage(tr("Updates: %1").arg(u.error()), 8000);
+        break;
+    default:
+        break;
+    }
+    m_updateText->setText(text);
+    m_updateNow->setText(button);
+    m_updateNow->setVisible(!button.isEmpty());
+    const bool dismissed = !v.isEmpty() && m_settings.value(QStringLiteral("updates/dismissed")).toString() == v;
+    m_updateBanner->setVisible(!text.isEmpty() && !dismissed);
 }
 
 void MainWindow::closeEvent(QCloseEvent *e)

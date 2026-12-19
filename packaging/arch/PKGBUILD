@@ -20,7 +20,7 @@ sha256sums=('@SHA256@')
 
 build() {
     cmake -S "$pkgname-$pkgver" -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
-        -DRBFILES_VERSION="$pkgver" -DRBFILES_BUILD_TESTS=ON
+        -DRBFILES_VERSION="$pkgver" -DRBFILES_BUILD_TESTS=ON -DRBFILES_PACKAGED=pacman
     cmake --build build
 }
 
